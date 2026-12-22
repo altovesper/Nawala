@@ -9,6 +9,11 @@ Thumbs.db
 /web/src/wasm
 .env
 .env.*
+!.env.example
+
+# Local dev database (scripts/dev-db.sh)
+/.pgdata
+/.pgdata.log
 
 # Local tool state
 .claude/
