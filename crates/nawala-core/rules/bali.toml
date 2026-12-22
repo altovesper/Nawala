@@ -1,0 +1,114 @@
+# Aksara Bali, following Pedoman Penulisan Papan Nama dengan Aksara Bali (1996).
+# Unicode block: Balinese U+1B00-U+1B7F.
+# Every mark is written as a \u escape so reviewers see the exact code point;
+# each one was checked against its Unicode character name.
+#
+# Taling tedung (o) must be stored precomposed as U+1B40, the NFC form of
+# taling U+1B3E + tedung U+1B35. The decomposed pair is read, never written,
+# and the checker reports it as BL-NFC-01.
+
+[script]
+id = "bali"
+name = "Aksara Bali"
+guideline = "Pedoman Penulisan Papan Nama dengan Aksara Bali (1996)"
+virama = "\u1B44"        # BALINESE ADEG ADEG; adeg-adeg + consonant renders as gantungan
+nukta = "\u1B34"         # BALINESE SIGN REREKAN, marks foreign sounds
+vowel_carrier = "h"      # a syllable without a consonant is carried by ha
+
+[consonants]             # aksara wianjana
+h = "\u1B33"
+n = "\u1B26"
+c = "\u1B18"
+r = "\u1B2D"
+k = "\u1B13"
+d = "\u1B24"
+t = "\u1B22"
+s = "\u1B32"
+w = "\u1B2F"
+l = "\u1B2E"
+m = "\u1B2B"
+g = "\u1B15"
+b = "\u1B29"
+ng = "\u1B17"
+p = "\u1B27"
+j = "\u1B1A"
+y = "\u1B2C"
+ny = "\u1B1C"
+
+# The basic eighteen letters have no dha or tha.
+[aliases]
+dh = "d"
+th = "t"
+
+[[rekan]]
+latin = "f"
+base = "p"
+[[rekan]]
+latin = "v"
+base = "p"
+[[rekan]]
+latin = "z"
+base = "j"
+[[rekan]]
+latin = "kh"
+base = "k"
+[[rekan]]
+latin = "gh"
+base = "g"
+[[rekan]]
+latin = "sy"
+base = "s"
+
+[vowels]                 # pangangge suara
+i = "\u1B36"             # ulu
+u = "\u1B38"             # suku
+e_pepet = "\u1B42"       # pepet
+e_taling = "\u1B3E"      # taling, drawn left of the letter
+o = "\u1B40"             # taling tedung, precomposed (NFC)
+o_decomposed = "\u1B3E\u1B35"
+
+# Balinese has no medial signs of its own: r and y after a consonant are the
+# gantungan of ra (guwung) and ya (nania), written adeg-adeg + letter.
+[medials]
+r = "\u1B44\u1B2D"
+y = "\u1B44\u1B2C"
+
+[finals]                 # pangangge tengenan
+ng = "\u1B02"            # cecek
+r = "\u1B03"             # surang
+h = "\u1B04"             # bisah
+
+[numerals]
+digits = ["\u1B50", "\u1B51", "\u1B52", "\u1B53", "\u1B54", "\u1B55", "\u1B56", "\u1B57", "\u1B58", "\u1B59"]
+
+[punctuation]
+"," = "\u1B5E"           # carik siki
+"." = "\u1B5F"           # carik pareren
+
+[names]
+virama = "adeg-adeg"
+nukta = "rerekan"
+medial = "gantungan"
+vowel = "pangangge suara"
+final_sign = "pangangge tengenan"
+cluster = "gantungan"
+
+[sign_names]
+"\u1B34" = "rerekan"
+"\u1B35" = "tedung"
+"\u1B36" = "ulu"
+"\u1B38" = "suku"
+"\u1B3E" = "taling"
+"\u1B40" = "taling tedung"
+"\u1B42" = "pepet"
+"\u1B44" = "adeg-adeg"
+"\u1B02" = "cecek"
+"\u1B03" = "surang"
+"\u1B04" = "bisah"
+
+[check]
+stacking = true          # adeg-adeg + consonant forms a gantungan
+letters = ["1B05-1B33", "1B45-1B4C"]
+prebase = "\u1B3E\u1B3F\u1B40\u1B41"   # taling, taling repa, and their tedung forms
+other_vowels = "\u1B35\u1B37\u1B39\u1B3A\u1B3B\u1B3C\u1B3D\u1B3F\u1B41\u1B43"
+other_finals = "\u1B00\u1B01"          # ulu ricem, ulu candra

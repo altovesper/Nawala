@@ -1,0 +1,38 @@
+# Gold set for Latin -> aksara Bali, written by hand from Pedoman Penulisan
+# Papan Nama dengan Aksara Bali (1996).
+# Columns: latin, expected aksara as sign names, round trip (y when reading
+# the aksara back gives the same Latin, with ê read as e). Spacing is continuous.
+# Names: ha..nya are letters, adeg is adeg-adeg, tedung-o the precomposed
+# taling tedung, siki and pareren the carik, d0..d9 digits.
+Bali	ba la ulu	y
+Dénpasar	da taling na adeg pa sa surang	y
+Ubud	ha suku ba suku da adeg	y
+Gianyar	ga ulu ya nya surang	n
+Tabanan	ta ba na na adeg	y
+Singaraja	sa ulu nga ra ja	y
+Klungkung	ka adeg la suku cecek ka suku cecek	y
+pura	pa suku ra	y
+désa	da taling sa	y
+banjar	ba na adeg ja surang	y
+pasar	pa sa surang	y
+Kuta	ka suku ta	y
+Sanur	sa na suku surang	y
+Bangli	ba cecek la ulu	y
+Jêmbrana	ja pepet ma adeg ba adeg ra na	y
+warung	wa ra suku cecek	y
+toko	ta tedung-o ka tedung-o	y
+Badung	ba da suku cecek	y
+sekolah	sa pepet ka tedung-o la bisah	y
+Buléléng	ba suku la taling la taling cecek	y
+Nusa Penida	na suku sa pa pepet na ulu da	n
+Tanah Lot	ta na bisah la tedung-o ta adeg	n
+Bedugul	ba pepet da suku ga suku la adeg	y
+Amlapura	ha ma adeg la pa suku ra	y
+2026	d2 d0 d2 d6	y
+kopi	ka tedung-o pa ulu	y
+fajar	pa rerekan ja surang	y
+yéh	ya taling bisah	y
+Puri	pa suku ra ulu	y
+apik, becik.	ha pa ulu ka adeg siki ba pepet ca ulu ka adeg pareren	n
+Gilimanuk	ga ulu la ulu ma na suku ka adeg	y
+Kintamani	ka ulu na adeg ta ma na ulu	y

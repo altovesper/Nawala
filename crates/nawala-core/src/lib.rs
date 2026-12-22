@@ -7,6 +7,7 @@ use std::ops::Range;
 
 use serde::Serialize;
 
+mod check;
 mod latin;
 mod read;
 mod rules;
@@ -21,6 +22,13 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub enum Script {
     #[default]
     Jawa,
+    Sunda,
+    Bali,
+}
+
+impl Script {
+    /// Every supported script, in the order front ends list them.
+    pub const ALL: [Script; 3] = [Script::Jawa, Script::Sunda, Script::Bali];
 }
 
 /// How spaces between Latin words are written.
@@ -101,6 +109,28 @@ pub struct Reading {
     pub segments: Vec<Segment>,
 }
 
+/// A replacement for part of the checked text.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Fix {
+    /// Byte range in the checked text.
+    pub range: Range<usize>,
+    pub replacement: String,
+}
+
+/// One problem found by [`check`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Finding {
+    /// Rule code such as `JW-ORD-01`: script, kind, number.
+    pub code: String,
+    /// Byte range in the checked text.
+    pub range: Range<usize>,
+    /// What is wrong and why, in Indonesian.
+    pub message: String,
+    pub fix: Option<Fix>,
+    /// True when applying the fix cannot change what the text says.
+    pub safe: bool,
+}
+
 /// Latin to aksara.
 #[must_use]
 pub fn transliterate(input: &str, options: &Options) -> Transliteration {
@@ -111,6 +141,25 @@ pub fn transliterate(input: &str, options: &Options) -> Transliteration {
 #[must_use]
 pub fn read(input: &str, script: Script) -> Reading {
     read::read(input, script)
+}
+
+/// Checks aksara text against the storage order and spelling rules of a script.
+#[must_use]
+pub fn check(input: &str, script: Script) -> Vec<Finding> {
+    check::check(input, script)
+}
+
+/// Applies the safe fixes in `findings` to `input`. Overlapping fixes are
+/// skipped; run [`check`] again on the result to catch what they hid.
+#[must_use]
+pub fn apply_safe_fixes(input: &str, findings: &[Finding]) -> String {
+    check::apply_safe_fixes(input, findings)
+}
+
+/// Checks and applies safe fixes until nothing safe is left to fix.
+#[must_use]
+pub fn fix_all(input: &str, script: Script) -> String {
+    check::fix_all(input, script)
 }
 
 #[cfg(test)]

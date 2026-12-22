@@ -21,17 +21,18 @@ fn unit(tok: &Tok) -> &'static str {
     }
 }
 
-fn is_medial(u: &str) -> bool {
-    matches!(u, "r" | "y")
+fn is_medial(rules: &Rules, u: &str) -> bool {
+    rules.medial(u).is_some()
 }
 
-fn takes_medial(u: &str) -> bool {
-    !matches!(u, "r" | "y" | "w" | "h")
+fn takes_medial(rules: &Rules, u: &str) -> bool {
+    !is_medial(rules, u) && !matches!(u, "w" | "h")
 }
 
 /// Splits one word into syllables by maximal onset, keeping a trailing
-/// r or y as a medial (cakra, pengkal) when the consonant before can carry it.
-fn syllables(word: &[Tok]) -> Vec<Syllable> {
+/// medial consonant (r, y, and l in Sundanese) in the onset when the
+/// consonant before can carry it.
+fn syllables(rules: &Rules, word: &[Tok]) -> Vec<Syllable> {
     let vowels: Vec<usize> = (0..word.len())
         .filter(|&i| matches!(word[i].kind, Kind::Vowel(_)))
         .collect();
@@ -56,8 +57,8 @@ fn syllables(word: &[Tok]) -> Vec<Syllable> {
         } else {
             let len = between.len();
             let keep = if len >= 2
-                && is_medial(unit(&word[between[len - 1]]))
-                && takes_medial(unit(&word[between[len - 2]]))
+                && is_medial(rules, unit(&word[between[len - 1]]))
+                && takes_medial(rules, unit(&word[between[len - 2]]))
             {
                 2
             } else {
@@ -104,6 +105,7 @@ impl Writer<'_> {
         match mark {
             EMark::Pepet => EVowel::Pepet,
             EMark::Taling => EVowel::Taling,
+            EMark::Plain if self.rules.script.plain_e == "pepet" => EVowel::Pepet,
             EMark::Plain => {
                 let chosen = self
                     .options
@@ -123,7 +125,7 @@ impl Writer<'_> {
 
     fn word(&mut self, word: &[Tok]) {
         let mut previous: Option<Vowel> = None;
-        for syl in syllables(word) {
+        for syl in syllables(self.rules, word) {
             let first = syl.onset.first().or(syl.vowel.as_ref()).or(syl.coda.first());
             let last = syl.coda.last().or(syl.vowel.as_ref()).or(syl.onset.last());
             let latin = match (first, last) {
@@ -163,7 +165,7 @@ impl Writer<'_> {
         let pepet = e == Some(EVowel::Pepet);
         let units: Vec<&'static str> = onset.iter().map(|&i| unit(&word[i])).collect();
         let (main, medial) = match units.as_slice() {
-            [rest @ .., before, last] if is_medial(last) && takes_medial(before) => {
+            [rest @ .., before, last] if is_medial(self.rules, last) && takes_medial(self.rules, before) => {
                 let mut main = rest.to_vec();
                 main.push(before);
                 (main, Some(*last))
@@ -171,6 +173,10 @@ impl Writer<'_> {
             all => (all.to_vec(), None),
         };
         let Some((&head, dead)) = main.split_last() else {
+            if let Some(letter) = self.independent_vowel(v, e) {
+                self.text.push_str(&letter);
+                return;
+            }
             // No consonant: glide after i/é and u/o inside a word, ha elsewhere.
             let carrier = match previous {
                 Some(Vowel::I | Vowel::E(EMark::Taling)) => "y",
@@ -191,12 +197,14 @@ impl Writer<'_> {
             } else {
                 &self.rules.independent.l_pepet
             };
-            self.text.push_str(letter);
-            return;
+            if !letter.is_empty() {
+                self.text.push_str(letter);
+                return;
+            }
         }
         self.letter(head);
         match medial {
-            Some("r") if pepet => {
+            Some("r") if pepet && !self.rules.medials.r_pepet.is_empty() => {
                 self.text.push_str(&self.rules.medials.r_pepet);
                 return;
             }
@@ -210,12 +218,27 @@ impl Writer<'_> {
         self.vowel_sign(v, e);
     }
 
+    /// The aksara swara for a vowel with no consonant, in scripts that have them.
+    fn independent_vowel(&self, v: Vowel, e: Option<EVowel>) -> Option<String> {
+        let key = match (v, e) {
+            (Vowel::A, _) => "a",
+            (Vowel::I, _) => "i",
+            (Vowel::U, _) => "u",
+            (Vowel::O, _) => "o",
+            (Vowel::Eu, _) => "eu",
+            (Vowel::E(_), Some(EVowel::Taling)) => "é",
+            (Vowel::E(_), _) => "e",
+        };
+        self.rules.independent_vowels.get(key).cloned()
+    }
+
     fn vowel_sign(&mut self, v: Vowel, e: Option<EVowel>) {
         let vowels = &self.rules.vowels;
         let sign = match (v, e) {
             (Vowel::I, _) => &vowels.i,
             (Vowel::U, _) => &vowels.u,
             (Vowel::O, _) => &vowels.o,
+            (Vowel::Eu, _) => &vowels.eu,
             (Vowel::E(_), Some(EVowel::Taling)) => &vowels.e_taling,
             (Vowel::E(_), _) => &vowels.e_pepet,
             (Vowel::A, _) => return,
@@ -226,7 +249,7 @@ impl Writer<'_> {
 
 pub(crate) fn transliterate(input: &str, options: &Options) -> Transliteration {
     let rules = for_script(options.script);
-    let toks = tokenize(input);
+    let toks = tokenize(input, !rules.vowels.eu.is_empty());
     let mut w = Writer {
         rules,
         options,

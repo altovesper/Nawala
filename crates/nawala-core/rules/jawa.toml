@@ -80,3 +80,38 @@ wrap = "\uA9C7"          # pada pangkat on both sides of a number
 [punctuation]
 "," = "\uA9C8"           # pada lingsa
 "." = "\uA9C9"           # pada lungsi
+
+# Names used in checker messages.
+[names]
+virama = "pangkon"
+nukta = "cecak telu"
+medial = "sandhangan wyanjana"
+vowel = "sandhangan swara"
+final_sign = "sandhangan panyigeg"
+wrap = "pada pangkat"
+cluster = "pasangan"
+
+[sign_names]
+"\uA9B3" = "cecak telu"
+"\uA9B4" = "tarung"
+"\uA9B6" = "wulu"
+"\uA9B8" = "suku"
+"\uA9BA" = "taling"
+"\uA9BC" = "pepet"
+"\uA9BD" = "keret"
+"\uA9BE" = "pengkal"
+"\uA9BF" = "cakra"
+"\uA9C0" = "pangkon"
+"\uA981" = "cecak"
+"\uA982" = "layar"
+"\uA983" = "wignyan"
+
+# Checker classes, after UTN #47 (Javanese): base, nukta, medial, vowel
+# signs, final sign. Letters not listed in [consonants] (murda, mahaprana,
+# independent vowels) still count as bases.
+[check]
+stacking = true                          # virama + consonant forms a pasangan
+letters = ["A984-A9B2"]
+prebase = "\uA9BA"                      # taling
+other_vowels = "\uA9B5\uA9B7\uA9B9\uA9BB"  # tolong, wulu melik, suku mendut, dirga mure
+other_finals = "\uA980"                  # panyangga
