@@ -1,0 +1,32 @@
+{
+  "name": "nawala-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "wasm": "node scripts/wasm.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "dev": "npm run wasm && npm run vendor && vite",
+    "build": "npm run wasm && npm run vendor && tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "icons": "node scripts/icons.mjs",
+    "shots": "node scripts/shots.mjs"
+  },
+  "dependencies": {
+    "@fontsource/hanken-grotesk": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/noto-sans-balinese": "5.3.1",
+    "@fontsource/noto-sans-javanese": "5.3.1",
+    "@fontsource/noto-sans-sundanese": "5.3.1",
+    "@fontsource/source-serif-4": "5.3.2",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/ind": "1.0.0",
+    "lucide": "1.95.0",
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}
