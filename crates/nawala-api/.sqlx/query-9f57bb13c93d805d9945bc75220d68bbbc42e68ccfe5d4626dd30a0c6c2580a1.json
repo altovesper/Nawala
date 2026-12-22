@@ -1,0 +1,98 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select r.id, r.reviewer_id, u.display_name, r.verdict as \"verdict: ReviewVerdict\",\n                  r.note, r.created_at\n           from reviews r join users u on u.id = r.reviewer_id\n           where r.sign_id = $1 order by r.created_at desc, r.id desc",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "reviews",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "reviewer_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "reviews",
+            "name": "reviewer_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "verdict: ReviewVerdict",
+        "type_info": {
+          "Custom": {
+            "name": "review_verdict",
+            "kind": {
+              "Enum": [
+                "setujui",
+                "minta_revisi"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "reviews",
+            "name": "verdict"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "reviews",
+            "name": "note"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "reviews",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "9f57bb13c93d805d9945bc75220d68bbbc42e68ccfe5d4626dd30a0c6c2580a1"
+}

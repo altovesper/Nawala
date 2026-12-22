@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into audit_logs (org_id, actor_id, action, detail) values ($1, $2, 'project.archive', $3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "00c10e81e6700993dd734f58f5d9422e9f2e332eadd9cb0338cdd2ad0192f564"
+}

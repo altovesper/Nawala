@@ -1,0 +1,112 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select id, name, client_name, script as \"script: Script\",\n                  status as \"status: ProjectStatus\", created_by\n           from projects where id = $1 and archived_at is null\n           for update",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "client_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "client_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "script: Script",
+        "type_info": {
+          "Custom": {
+            "name": "script",
+            "kind": {
+              "Enum": [
+                "jawa",
+                "sunda",
+                "bali"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "script"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "status: ProjectStatus",
+        "type_info": {
+          "Custom": {
+            "name": "project_status",
+            "kind": {
+              "Enum": [
+                "draft",
+                "submitted",
+                "in_review",
+                "approved",
+                "exported"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "created_by"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e3a5a8d727e2d0aadfbf11bc85550992cf27a67ad23b75d312ea9256e4449fa0"
+}

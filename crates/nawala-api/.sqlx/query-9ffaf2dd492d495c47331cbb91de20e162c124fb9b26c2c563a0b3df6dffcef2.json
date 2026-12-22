@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select status as \"status: SignStatus\", count(*) as \"count!\"\n           from signs where project_id = $1 group by status",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status: SignStatus",
+        "type_info": {
+          "Custom": {
+            "name": "sign_status",
+            "kind": {
+              "Enum": [
+                "perlu_cek",
+                "siap",
+                "diajukan",
+                "disetujui",
+                "revisi"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "9ffaf2dd492d495c47331cbb91de20e162c124fb9b26c2c563a0b3df6dffcef2"
+}

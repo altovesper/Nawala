@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update signs set kind = $2 where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "sign_kind",
+            "kind": {
+              "Enum": [
+                "kantor",
+                "usaha",
+                "jalan",
+                "fasilitas"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "31eb6db6a1f0b9f4d91acfa814eb74203c5dfef4b5858c5dc727c7ba51883ead"
+}

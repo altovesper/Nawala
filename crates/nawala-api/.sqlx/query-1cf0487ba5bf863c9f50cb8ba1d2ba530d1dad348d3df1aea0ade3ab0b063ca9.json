@@ -1,0 +1,39 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select default_script as \"s: Script\" from orgs where id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "s: Script",
+        "type_info": {
+          "Custom": {
+            "name": "script",
+            "kind": {
+              "Enum": [
+                "jawa",
+                "sunda",
+                "bali"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "orgs",
+            "name": "default_script"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "1cf0487ba5bf863c9f50cb8ba1d2ba530d1dad348d3df1aea0ade3ab0b063ca9"
+}

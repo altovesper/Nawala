@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select alternatives from sign_choices where id = $1 and sign_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "alternatives",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "sign_choices",
+            "name": "alternatives"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2397d15f1ec054cff16d3f945949f79ac73bc5fd73795221c4da5a4aa6eada55"
+}

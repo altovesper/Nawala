@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select s.latin, s.aksara, s.kind as \"kind: SignKind\", p.script as \"script: Script\"\n           from signs s join projects p on p.id = s.project_id\n           where s.id = $1 and s.project_id = $2 and p.archived_at is null",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "latin",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "latin"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "aksara",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "aksara"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind: SignKind",
+        "type_info": {
+          "Custom": {
+            "name": "sign_kind",
+            "kind": {
+              "Enum": [
+                "kantor",
+                "usaha",
+                "jalan",
+                "fasilitas"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "script: Script",
+        "type_info": {
+          "Custom": {
+            "name": "script",
+            "kind": {
+              "Enum": [
+                "jawa",
+                "sunda",
+                "bali"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "script"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2748eb29e690a16ea160f0ef409371d08da5fb472bee2edd673e9c20ea84e631"
+}

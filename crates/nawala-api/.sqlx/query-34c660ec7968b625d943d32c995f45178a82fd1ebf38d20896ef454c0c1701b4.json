@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select origin_map from signs where id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "origin_map",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "origin_map"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "34c660ec7968b625d943d32c995f45178a82fd1ebf38d20896ef454c0c1701b4"
+}

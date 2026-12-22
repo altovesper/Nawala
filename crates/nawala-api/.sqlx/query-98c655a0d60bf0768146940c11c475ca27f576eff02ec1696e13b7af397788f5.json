@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into sign_findings (org_id, sign_id, rule_code, severity, aksara_span, message, fix)\n             values ($1, $2, $3, $4, int4range($5, $6), $7, $8)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        {
+          "Custom": {
+            "name": "finding_severity",
+            "kind": {
+              "Enum": [
+                "salah",
+                "saran"
+              ]
+            }
+          }
+        },
+        "Int4",
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "98c655a0d60bf0768146940c11c475ca27f576eff02ec1696e13b7af397788f5"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from sign_findings where sign_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0ffa2f7c124ad327124bb0b6c24a4ec866c4ed3b513ce206890bfe9c5d162f4c"
+}

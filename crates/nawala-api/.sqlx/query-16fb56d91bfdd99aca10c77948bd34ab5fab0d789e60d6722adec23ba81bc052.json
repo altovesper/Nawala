@@ -1,0 +1,144 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select s.id, s.position, s.latin, s.aksara,\n                  s.kind as \"kind: SignKind\", s.status as \"status: SignStatus\",\n                  s.confidence as \"confidence: SignConfidence\",\n                  (select count(*) from sign_choices c\n                    where c.sign_id = s.id and c.source = 'bawaan'\n                      and c.kind in ('vokal_e', 'serapan')) as \"open_choices!\"\n           from signs s where s.project_id = $1\n           order by case s.status when 'perlu_cek' then 0 when 'revisi' then 1\n                                  when 'siap' then 2 when 'diajukan' then 3 else 4 end,\n                    s.position\n           limit $2 offset $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "latin",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "latin"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "aksara",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "aksara"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "kind: SignKind",
+        "type_info": {
+          "Custom": {
+            "name": "sign_kind",
+            "kind": {
+              "Enum": [
+                "kantor",
+                "usaha",
+                "jalan",
+                "fasilitas"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "status: SignStatus",
+        "type_info": {
+          "Custom": {
+            "name": "sign_status",
+            "kind": {
+              "Enum": [
+                "perlu_cek",
+                "siap",
+                "diajukan",
+                "disetujui",
+                "revisi"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "confidence: SignConfidence",
+        "type_info": {
+          "Custom": {
+            "name": "sign_confidence",
+            "kind": {
+              "Enum": [
+                "pasti",
+                "perlu_cek"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "confidence"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "open_choices!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "16fb56d91bfdd99aca10c77948bd34ab5fab0d789e60d6722adec23ba81bc052"
+}

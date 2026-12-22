@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update signs set latin = $2, aksara = $3, origin_map = $4, confidence = $5,\n                              rule_set_id = $6\n             where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Jsonb",
+        {
+          "Custom": {
+            "name": "sign_confidence",
+            "kind": {
+              "Enum": [
+                "pasti",
+                "perlu_cek"
+              ]
+            }
+          }
+        },
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "195a5f45d22ff350980fb2badcceca3ccde8069630bba54226f08582ac73ca5a"
+}

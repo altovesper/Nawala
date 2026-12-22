@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select aksara from glossary_terms where script = $1 and lower(latin) = lower($2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "aksara",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "glossary_terms",
+            "name": "aksara"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "script",
+            "kind": {
+              "Enum": [
+                "jawa",
+                "sunda",
+                "bali"
+              ]
+            }
+          }
+        },
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0aa753c580a712a115494de2617cf0cc69f80b5758905033f7a8892df8aa483d"
+}
