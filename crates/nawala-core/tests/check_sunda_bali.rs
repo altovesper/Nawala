@@ -134,8 +134,8 @@ mod bali {
     }
 
     #[test]
-    fn gantungan_split_by_a_space() {
-        let input = [KA, ADEG, " ", TA].concat();
+    fn gantungan_split_by_a_zero_width_space() {
+        let input = [KA, ADEG, "\u{200B}", TA].concat();
         let f = only(&input, Script::Bali);
         assert_eq!(f.code, "BL-PAS-01");
         assert!(f.message.contains("gantungan"));

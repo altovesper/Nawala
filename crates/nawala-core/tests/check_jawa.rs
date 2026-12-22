@@ -196,12 +196,14 @@ fn preferred_spellings_for_re_and_le() {
 }
 
 #[test]
-fn pasangan_split_by_a_space() {
-    let input = cat(&[KA, PANGKON, " ", GA, SUKU]);
+fn pasangan_split_by_a_zero_width_space() {
+    let input = cat(&[KA, PANGKON, "\u{200B}", GA, SUKU]);
     let f = only(&input);
     assert_eq!(f.code, "JW-PAS-01");
-    assert_eq!(&input[f.range.clone()], " ");
+    assert_eq!(&input[f.range.clone()], "\u{200B}");
     assert_eq!(apply_safe_fixes(&input, &[f]), cat(&[KA, PANGKON, GA, SUKU]));
+    // an ordinary space is a chosen word break, as on spaced signs
+    assert_clean(&cat(&[KA, PANGKON, " ", GA, SUKU]));
 
     let input = cat(&[KA, PANGKON, "\u{200B}", GA]);
     assert_eq!(fix_all(&input, Script::Jawa), cat(&[KA, PANGKON, GA]));

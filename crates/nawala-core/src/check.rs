@@ -620,12 +620,13 @@ impl Checker<'_> {
             while self.class(j) == Some(Class::Space) {
                 j += 1;
             }
-            if j > end && self.class(j) == Some(Class::Base) {
-                let zero_width = (end..j).any(|s| self.ch(s) == Some('\u{200B}'));
-                let what = if zero_width { "Spasi lebar-nol" } else { "Spasi" };
+            // An ordinary space is a word break the writer chose (spaced writing on
+            // signs); only an invisible zero-width space is a mistake.
+            let zero_width = (end..j).any(|s| self.ch(s) == Some('\u{200B}'));
+            if j > end && zero_width && self.class(j) == Some(Class::Base) {
                 let message = format!(
-                    "{what} di antara {virama} dan aksara berikutnya memutus {cluster}. Dalam tulisan \
-                     bersambung, konsonan mati di tengah kalimat langsung diikuti {cluster}, tanpa spasi."
+                    "Spasi lebar-nol di antara {virama} dan aksara berikutnya memutus {cluster} \
+                     tanpa terlihat. Hapus spasinya supaya konsonan mati langsung diikuti {cluster}."
                 );
                 let range = self.span(end, j);
                 let fix = Fix {
