@@ -15,6 +15,8 @@ export interface Choice {
   latin: Span;
   kind: 'e_vowel';
   chosen: EVowel;
+  /** Who decided it: the engine's fallback, the caller, or the e lexicon. */
+  source: 'default' | 'caller' | 'lexicon';
 }
 
 export interface Transliteration {

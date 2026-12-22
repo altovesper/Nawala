@@ -127,9 +127,9 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
     }
   });
 
-  /** Choices the user has not decided yet; only these keep the result at perlu cek. */
+  /** Choices nobody has decided yet; only these keep the result at perlu cek. */
   function undecided(r: Transliteration): Choice[] {
-    return r.choices.filter((c) => !choices.has(c.latin.start));
+    return r.choices.filter((c) => c.source === 'default' && !choices.has(c.latin.start));
   }
 
   function isChoice(choicesList: Choice[]) {
@@ -287,7 +287,11 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
           'td',
           { class: 'hide-phone muted reads-as' },
           c.chosen === 'pepet' ? 'ê seperti pada “emas”' : 'é seperti pada “sate”',
-          choices.has(c.latin.start) ? null : h('span', { class: 'status-cek' }, ' · bawaan, belum dipilih'),
+          choices.has(c.latin.start)
+            ? null
+            : c.source === 'lexicon'
+              ? h('span', { class: 'status-pasti' }, ' · dari kamus')
+              : h('span', { class: 'status-cek' }, ' · bawaan, belum dipilih'),
         ),
         h('td', { class: 'word-aksara', lang: currentScript().lang, style: `font-family:${currentScript().font}` }, aksaraFor(result!, w.start, w.end)),
       );

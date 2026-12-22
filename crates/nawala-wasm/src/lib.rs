@@ -4,7 +4,7 @@
 //! units. Every range that crosses this boundary is converted here, so the
 //! playground can call `input.slice(start, end)` without knowing about bytes.
 
-use nawala_core::{ChoiceKind, Confidence, EVowel, Finding, Script, Spacing};
+use nawala_core::{ChoiceKind, ChoiceSource, Confidence, EVowel, Finding, Script, Spacing};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::{JsError, JsValue, wasm_bindgen};
 
@@ -65,6 +65,8 @@ pub struct ChoiceOut {
     pub latin: Span,
     pub kind: &'static str,
     pub chosen: &'static str,
+    /// Who decided the vowel: `default`, `caller` or `lexicon`.
+    pub source: &'static str,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -161,6 +163,11 @@ pub fn transliterate_utf16(input: &str, options: &OptionsIn) -> Result<Translite
                     ChoiceKind::EVowel => "e_vowel",
                 },
                 chosen: e_name(c.chosen),
+                source: match c.source {
+                    ChoiceSource::Default => "default",
+                    ChoiceSource::Caller => "caller",
+                    ChoiceSource::Lexicon => "lexicon",
+                },
             })
             .collect(),
         confidence: match out.confidence {
