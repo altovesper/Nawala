@@ -203,6 +203,22 @@ async fn full_flow_from_csv_to_export() {
         assert_eq!(doc["signs"][0]["rule_version"], nawala_core::VERSION);
         assert_eq!(doc["organisation"], "Organisasi alpha");
 
+        let svg = doc["signs"][0]["svg"].as_str().unwrap();
+        assert!(svg.contains("<svg"), "{svg}");
+        assert!(svg.contains("Kantor Desa"));
+
+        // The same preview, one sign at a time.
+        let (status, preview) = api
+            .call(
+                Method::GET,
+                &format!("/api/v1/projects/{pid}/signs/{sid}/svg"),
+                Some(&keys.reviewer),
+                None,
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(preview.as_str().unwrap(), svg);
+
         // Formats without a renderer say so.
         let (status, err) = api
             .call(
@@ -374,6 +390,37 @@ async fn owner_cannot_review_own_project_and_errors_share_one_shape() {
         assert_eq!(err["kode"], "kunci_tidak_valid");
         assert!(err["pesan"].as_str().unwrap().contains("Authorization"));
 
+        // Framework rejections use the same shape.
+        let (status, err) = api
+            .call(Method::GET, "/api/v1/projects/not-a-uuid", Some(&keys.writer), None)
+            .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(err["kode"], "permintaan_tidak_valid");
+        let (status, err) = api
+            .call(
+                Method::POST,
+                "/api/v1/projects",
+                Some(&keys.writer),
+                Some(("application/json", "{\"nama\": 1}".into())),
+            )
+            .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(err["kode"], "isi_tidak_valid");
+        let big = format!("nama,jenis\n{}", "a".repeat(300 * 1024));
+        let (status, err) = api
+            .call(
+                Method::POST,
+                "/api/v1/projects/00000000-0000-0000-0000-000000000000/signs",
+                Some(&keys.writer),
+                Some(("text/csv", big)),
+            )
+            .await;
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+        assert_eq!(err["kode"], "isi_terlalu_besar");
+        let (status, err) = api.call(Method::GET, "/api/v1/tidak-ada", None, None).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert_eq!(err["kode"], "alamat_tidak_ditemukan");
+
         let bogus = format!("nwl_{}_{}", "a".repeat(8), "b".repeat(32));
         let (status, _) = api.call(Method::GET, "/api/v1/projects", Some(&bogus), None).await;
         assert_eq!(status, StatusCode::UNAUTHORIZED);
@@ -491,6 +538,75 @@ async fn seed_builds_the_demo_project() {
             nawala_api::seed::run(&pool).await,
             Err(nawala_api::seed::SeedError::AlreadySeeded)
         ));
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn every_script_and_checker_findings_are_stored() {
+    with_db("every_script_and_checker_findings_are_stored", |pool| async move {
+        let keys = org(&pool, "delta").await;
+        let api = api(&pool);
+
+        for script in ["sunda", "bali"] {
+            let (status, project) = api
+                .json(
+                    Method::POST,
+                    "/api/v1/projects",
+                    &keys.writer,
+                    &json!({ "name": format!("Papan {script}"), "script": script }),
+                )
+                .await;
+            assert_eq!(status, StatusCode::CREATED);
+            assert_eq!(project["script"], script);
+            let pid = project["id"].as_str().unwrap();
+            let (status, upload) = api
+                .call(
+                    Method::POST,
+                    &format!("/api/v1/projects/{pid}/signs"),
+                    Some(&keys.writer),
+                    Some(("text/csv", "nama,jenis\nPura Desa,fasilitas\n".into())),
+                )
+                .await;
+            assert_eq!(status, StatusCode::CREATED, "{upload}");
+            assert_eq!(upload["rule_set"]["script"], script);
+        }
+
+        // A glossary entry typed in the wrong storage order: the checker
+        // flags it and the sign cannot be "siap".
+        sqlx::query(
+            "insert into glossary_terms (org_id, script, latin, aksara) values ($1, 'jawa', 'Kali Bening', $2)",
+        )
+        .bind(keys.org_id)
+        .bind("\u{A9BA}\u{A98F}")
+        .execute(&pool)
+        .await
+        .unwrap();
+        let (_, project) = api
+            .json(Method::POST, "/api/v1/projects", &keys.writer, &json!({ "name": "Glosarium" }))
+            .await;
+        let pid = project["id"].as_str().unwrap().to_owned();
+        let (_, upload) = api
+            .call(
+                Method::POST,
+                &format!("/api/v1/projects/{pid}/signs"),
+                Some(&keys.writer),
+                Some(("text/csv", "nama,jenis\nKali Bening,jalan\n".into())),
+            )
+            .await;
+        assert_eq!(upload["perlu_cek"], 1);
+        let (_, list) = api
+            .call(Method::GET, &format!("/api/v1/projects/{pid}/signs"), Some(&keys.writer), None)
+            .await;
+        let sid = list["items"][0]["id"].as_str().unwrap();
+        let (_, detail) = api
+            .call(Method::GET, &format!("/api/v1/signs/{sid}"), Some(&keys.writer), None)
+            .await;
+        assert_eq!(detail["status"], "perlu_cek");
+        let finding = &detail["findings"][0];
+        assert!(finding["rule_code"].as_str().unwrap().starts_with("JW-"), "{detail}");
+        assert_eq!(finding["severity"], "salah");
+        assert_eq!(detail["choices"][0]["source"], "glosarium");
     })
     .await;
 }

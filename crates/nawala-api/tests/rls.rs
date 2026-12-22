@@ -1,5 +1,7 @@
 //! Row-Level Security: one organisation never sees or writes another's rows.
 
+#![allow(clippy::too_many_lines)]
+
 mod common;
 
 use axum::http::{Method, StatusCode};
@@ -47,6 +49,24 @@ async fn org_b_cannot_read_or_write_org_a() {
         assert_eq!(status, StatusCode::NOT_FOUND);
         let (status, _) = api
             .call(Method::POST, &format!("/api/v1/projects/{pid}/submit"), Some(&b.writer), None)
+            .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        let (_, a_signs) = api
+            .call(Method::GET, &format!("/api/v1/projects/{pid}/signs"), Some(&a.writer), None)
+            .await;
+        let a_sign = a_signs["items"][0]["id"].as_str().unwrap();
+        let (status, _) = api
+            .call(
+                Method::GET,
+                &format!("/api/v1/projects/{pid}/signs/{a_sign}/svg"),
+                Some(&b.writer),
+                None,
+            )
+            .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        let (status, _) = api
+            .call(Method::GET, &format!("/api/v1/signs/{a_sign}"), Some(&b.reviewer), None)
             .await;
         assert_eq!(status, StatusCode::NOT_FOUND);
 
