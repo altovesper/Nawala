@@ -1,0 +1,171 @@
+# Leksikon e: common words and place names whose e is known.
+#
+# A plain Latin e can be pepet (ê, as in "emas") or taling (é, as in
+# "sate"). Words listed here are written with every e marked, and the
+# engine uses that spelling when the input has a plain e, so the result is
+# pasti with the lexicon named as the source. A word that is not listed
+# stays perlu cek: the engine never guesses silently.
+#
+# Rules for adding a word:
+# - Mark every e in the word, ê or é. Words without an e do not belong here.
+# - Only add a word whose e is not in doubt across the region that uses the
+#   list. When speakers differ, leave it out.
+# - Keep each list in rough alphabetical order. Matching ignores case.
+#
+# [common] is shared by the three scripts; a script's own list wins when
+# both have the word. For Sundanese a plain e is already pepet by rule, so
+# only its taling words change anything.
+
+[common]
+words = [
+    "apoték",
+    "bécak",
+    "bêngkél",
+    "bêras",
+    "bêrsama",
+    "bêsar",
+    "désa",
+    "désain",
+    "doktêr",
+    "énak",
+    "és",
+    "gêdung",
+    "gêréja",
+    "hotél",
+    "intêrnét",
+    "jêmbatan",
+    "kabupatén",
+    "kafé",
+    "kêbun",
+    "kêcamatan",
+    "kêcil",
+    "kêlapa",
+    "kêluarga",
+    "kêlurahan",
+    "kêsêhatan",
+    "lélé",
+    "lêmbaga",
+    "lêstari",
+    "méja",
+    "mérah",
+    "mêrdéka",
+    "monumén",
+    "muséum",
+    "nêgêri",
+    "ojék",
+    "pêcêl",
+    "pêlabuhan",
+    "pêmêrintah",
+    "pêndidikan",
+    "pêrmai",
+    "pêrpustakaan",
+    "pêrtama",
+    "pêrumahan",
+    "réstoran",
+    "saté",
+    "séhat",
+    "sêgar",
+    "sêjahtêra",
+    "sêkolah",
+    "sêlatan",
+    "sêni",
+    "sêntosa",
+    "sêpéda",
+    "sérvis",
+    "sistêm",
+    "téh",
+    "téknik",
+    "télévisi",
+    "témpé",
+    "ténda",
+    "têngah",
+    "têras",
+    "têrminal",
+    "toilét",
+]
+
+[jawa]
+words = [
+    "Bêringharjo",
+    "Démak",
+    "dhéwé",
+    "gêdhé",
+    "gêthuk",
+    "jênang",
+    "Jêpara",
+    "Kêbumên",
+    "Kêdiri",
+    "Kêndal",
+    "kéthoprak",
+    "Klatén",
+    "Kotagêdhé",
+    "kowé",
+    "lêmah",
+    "Magêlang",
+    "Mêrapi",
+    "Mêrbabu",
+    "mêtu",
+    "mlêbu",
+    "Pêkalongan",
+    "pêndhapa",
+    "Purwokêrto",
+    "Rêmbang",
+    "sêga",
+    "sêkar",
+    "Sêmarang",
+    "Slêman",
+    "Sragên",
+    "sugêng",
+    "Têgal",
+    "Têmanggung",
+    "wêdang",
+    "wétan",
+]
+
+[sunda]
+words = [
+    "bandrék",
+    "bérés",
+    "ciréng",
+    "Ciwidéy",
+    "colénak",
+    "énjing",
+    "karédok",
+    "kasép",
+    "Majaléngka",
+    "méong",
+    "Rancaékék",
+    "Soréang",
+]
+
+[bali]
+words = [
+    "balé",
+    "Bêdugul",
+    "Bêsakih",
+    "Buléléng",
+    "Dénpasar",
+    "Gêdé",
+    "Kadék",
+    "Karangasêm",
+    "Kêdonganan",
+    "Kêramas",
+    "Kêrobokan",
+    "Kêtut",
+    "Lêgian",
+    "Madé",
+    "Mêngwi",
+    "Nêgara",
+    "Pêcatu",
+    "Pêjêng",
+    "pêkên",
+    "Pêliatan",
+    "Pêmutêran",
+    "Pênglipuran",
+    "Sêmarapura",
+    "Sêminyak",
+    "Sêrangan",
+    "Sidêmên",
+    "Têgallalang",
+    "Tênganan",
+]

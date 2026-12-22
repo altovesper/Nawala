@@ -4,8 +4,11 @@ use std::borrow::Cow;
 use std::ops::Range;
 
 use crate::latin::{EMark, Kind, Tok, Vowel, tokenize};
+use crate::lexicon;
 use crate::rules::{Rules, for_script};
-use crate::{Choice, ChoiceKind, Confidence, EVowel, Options, Segment, Spacing, Transliteration};
+use crate::{
+    Choice, ChoiceKind, ChoiceSource, Confidence, EVowel, Options, Segment, Spacing, Transliteration,
+};
 
 /// One syllable as indices into the word's tokens.
 #[derive(Debug, Default)]
@@ -122,6 +125,12 @@ fn final_y_as_i(word: &[Tok]) -> Cow<'_, [Tok]> {
 struct Writer<'a> {
     rules: &'a Rules,
     options: &'a Options,
+    input: &'a str,
+    lexicon: &'a lexicon::Lexicon,
+    /// Lexicon decisions for the word being written.
+    known_e: Vec<(usize, EVowel)>,
+    /// Reused buffer for lexicon keys.
+    key: String,
     text: String,
     segments: Vec<Segment>,
     choices: Vec<Choice>,
@@ -149,28 +158,45 @@ impl Writer<'_> {
     }
 
     fn resolve_e(&mut self, tok: &Tok, mark: EMark) -> EVowel {
-        match mark {
-            EMark::Pepet => EVowel::Pepet,
-            EMark::Taling => EVowel::Taling,
-            EMark::Plain if self.rules.script.plain_e == "pepet" => EVowel::Pepet,
+        let known = self
+            .known_e
+            .iter()
+            .find(|(at, _)| *at == tok.start)
+            .map(|&(_, e)| e);
+        let (chosen, source) = match mark {
+            EMark::Pepet => return EVowel::Pepet,
+            EMark::Taling => return EVowel::Taling,
+            // Sundanese spelling makes a plain e pepet; the lexicon only
+            // matters there for the taling words written without an accent.
+            EMark::Plain if self.rules.script.plain_e == "pepet" => match known {
+                Some(EVowel::Taling) => (EVowel::Taling, ChoiceSource::Lexicon),
+                _ => return EVowel::Pepet,
+            },
             EMark::Plain => {
-                let chosen = self
+                let caller = self
                     .options
                     .e_choices
                     .iter()
                     .find(|(at, _)| *at == tok.start)
-                    .map_or(EVowel::Pepet, |&(_, e)| e);
-                self.choices.push(Choice {
-                    latin: tok.start..tok.end,
-                    kind: ChoiceKind::EVowel,
-                    chosen,
-                });
-                chosen
+                    .map(|&(_, e)| e);
+                match (caller, known) {
+                    (Some(e), _) => (e, ChoiceSource::Caller),
+                    (None, Some(e)) => (e, ChoiceSource::Lexicon),
+                    (None, None) => (EVowel::Pepet, ChoiceSource::Default),
+                }
             }
-        }
+        };
+        self.choices.push(Choice {
+            latin: tok.start..tok.end,
+            kind: ChoiceKind::EVowel,
+            chosen,
+            source,
+        });
+        chosen
     }
 
     fn word(&mut self, word: &[Tok]) {
+        self.known_e = self.lexicon.decide(self.input, word, &mut self.key);
         let word = &*final_y_as_i(word);
         let mut previous: Option<Vowel> = None;
         for syl in syllables(self.rules, word) {
@@ -301,6 +327,10 @@ pub(crate) fn transliterate(input: &str, options: &Options) -> Transliteration {
     let mut w = Writer {
         rules,
         options,
+        input,
+        lexicon: lexicon::for_script(options.script),
+        known_e: Vec::new(),
+        key: String::new(),
         text: String::new(),
         segments: Vec::new(),
         choices: Vec::new(),
@@ -365,7 +395,7 @@ pub(crate) fn transliterate(input: &str, options: &Options) -> Transliteration {
             }
         }
     }
-    let confidence = if w.choices.is_empty() {
+    let confidence = if w.choices.iter().all(|c| c.source == ChoiceSource::Lexicon) {
         Confidence::Pasti
     } else {
         Confidence::PerluCek
