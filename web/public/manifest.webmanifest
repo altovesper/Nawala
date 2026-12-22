@@ -1,14 +1,14 @@
 {
   "name": "Nawala",
   "short_name": "Nawala",
-  "description": "Tulis Latin jadi aksara Jawa, langsung di perangkat. Proyek contoh oleh SCRIPTA Team.",
+  "description": "Tulis Latin jadi aksara Jawa, langsung di perangkat. Proyek SCRIPTA Team.",
   "lang": "id",
   "start_url": "./#tulis",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F7F3EA",
-  "theme_color": "#F7F3EA",
+  "background_color": "#F5EDDC",
+  "theme_color": "#F5EDDC",
   "icons": [
     { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
