@@ -94,7 +94,7 @@ const shell = h(
       h(
         'div',
         { class: 'topbar-meta' },
-        h('div', { class: 'meta-team' }, h('span', { class: 'meta-long' }, 'Proyek contoh oleh '), h('strong', {}, 'SCRIPTA Team')),
+        h('div', { class: 'meta-team' }, h('span', { class: 'meta-long' }, 'Proyek '), h('strong', {}, 'SCRIPTA Team')),
         h('div', {}, offline, h('span', { class: 'meta-long' }, engineLine)),
       ),
     ),
@@ -107,7 +107,7 @@ const shell = h(
       'div',
       { class: 'footer-inner' },
       h('span', { class: 'scripta-tile', role: 'img', 'aria-label': 'SCRIPTA Team' }, h('img', { src: './scripta-logo.png', alt: '', width: 23, height: 23 })),
-      h('span', {}, 'Nawala adalah proyek contoh oleh SCRIPTA Team. Teks dan gambar diproses di perangkat, tidak dikirim ke server.'),
+      h('span', {}, 'Nawala adalah proyek SCRIPTA Team. Teks dan gambar diproses di perangkat, tidak dikirim ke server.'),
       h('a', { class: 'footer-right', href: 'https://scripta.web.id', rel: 'noopener' }, 'scripta.web.id'),
     ),
   ),

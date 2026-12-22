@@ -24,7 +24,7 @@ export function panduanView(): { el: HTMLElement } {
         {},
         h('span', { class: 'eyebrow' }, 'Panduan'),
         h('h1', {}, 'Cara memakai Nawala.'),
-        h('p', { class: 'lede' }, 'Nawala adalah proyek contoh oleh SCRIPTA Team. Nama usaha dan orang di halaman ini karangan; pedoman yang dirujuk adalah pedoman resmi.'),
+        h('p', { class: 'lede' }, 'Nawala adalah proyek SCRIPTA Team. Nama usaha dan orang di halaman ini karangan; pedoman yang dirujuk adalah pedoman resmi.'),
       ),
     ),
     h(
