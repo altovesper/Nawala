@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into exports (org_id, project_id, format, storage_key, sign_count, created_by)\n         values ($1, $2, $3, null, $4, $5) returning id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "exports",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "export_format",
+            "kind": {
+              "Enum": [
+                "pdf",
+                "svg_zip",
+                "csv",
+                "json"
+              ]
+            }
+          }
+        },
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f517f3887147719a4c1270089f5816977f7bde6be402f7cf754b66d7e50cfa12"
+}

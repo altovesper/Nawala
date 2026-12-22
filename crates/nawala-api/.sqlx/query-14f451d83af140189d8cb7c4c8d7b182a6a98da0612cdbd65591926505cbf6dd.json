@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select status as \"status: SignStatus\" from signs where project_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status: SignStatus",
+        "type_info": {
+          "Custom": {
+            "name": "sign_status",
+            "kind": {
+              "Enum": [
+                "perlu_cek",
+                "siap",
+                "diajukan",
+                "disetujui",
+                "revisi"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "14f451d83af140189d8cb7c4c8d7b182a6a98da0612cdbd65591926505cbf6dd"
+}

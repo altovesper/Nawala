@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select project_id from signs where id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "project_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "project_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c2ff9de972c04cef039d779c5e6e767571f772de272a846500382c18c54521fe"
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into reviews (org_id, sign_id, reviewer_id, verdict, note) values ($1, $2, $3, $4, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "review_verdict",
+            "kind": {
+              "Enum": [
+                "setujui",
+                "minta_revisi"
+              ]
+            }
+          }
+        },
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4a5f9203d601eb5e0790f9dbae0dbe178198e20b557883282edb32b6caf7f56c"
+}

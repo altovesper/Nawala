@@ -1,0 +1,124 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select s.position, s.latin, s.aksara, s.kind as \"kind: SignKind\",\n                  rs.version, rs.guideline,\n                  u.display_name as \"approved_by!\", r.created_at as \"approved_at!\"\n           from signs s\n           join rule_sets rs on rs.id = s.rule_set_id\n           join lateral (\n             select reviewer_id, created_at from reviews\n             where sign_id = s.id and verdict = 'setujui'\n             order by created_at desc, id desc limit 1\n           ) r on true\n           join users u on u.id = r.reviewer_id\n           where s.project_id = $1\n           order by s.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "latin",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "latin"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "aksara",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "aksara"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "kind: SignKind",
+        "type_info": {
+          "Custom": {
+            "name": "sign_kind",
+            "kind": {
+              "Enum": [
+                "kantor",
+                "usaha",
+                "jalan",
+                "fasilitas"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "signs",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "version",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "rule_sets",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "guideline",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "rule_sets",
+            "name": "guideline"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "approved_by!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "approved_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "reviews",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "bb3815439a22fda279960f398621f40a65c6088ffa82e6b4cf4392a4a714adb1"
+}

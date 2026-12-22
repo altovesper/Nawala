@@ -1,0 +1,131 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select p.id, p.name, p.client_name, p.script as \"script: Script\",\n                  p.status as \"status: ProjectStatus\", p.created_at, p.updated_at,\n                  (select count(*) from signs s where s.project_id = p.id) as \"sign_count!\"\n           from projects p where p.id = $1 and p.archived_at is null",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "client_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "client_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "script: Script",
+        "type_info": {
+          "Custom": {
+            "name": "script",
+            "kind": {
+              "Enum": [
+                "jawa",
+                "sunda",
+                "bali"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "script"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "status: ProjectStatus",
+        "type_info": {
+          "Custom": {
+            "name": "project_status",
+            "kind": {
+              "Enum": [
+                "draft",
+                "submitted",
+                "in_review",
+                "approved",
+                "exported"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "projects",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "sign_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "308ecb73e661afd8a0f3e93834ec98310386bb93308bd0f16a53973a260351b0"
+}

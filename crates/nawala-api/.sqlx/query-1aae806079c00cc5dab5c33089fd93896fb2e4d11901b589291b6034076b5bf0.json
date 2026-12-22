@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into glossary_terms (org_id, script, latin, aksara, note, approved_by)\n         values ($1, 'jawa', 'Balai Desa Sentosa', $2, $3, $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1aae806079c00cc5dab5c33089fd93896fb2e4d11901b589291b6034076b5bf0"
+}

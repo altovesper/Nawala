@@ -1,0 +1,51 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select latin, aksara from glossary_terms where script = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "latin",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "glossary_terms",
+            "name": "latin"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "aksara",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "glossary_terms",
+            "name": "aksara"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "script",
+            "kind": {
+              "Enum": [
+                "jawa",
+                "sunda",
+                "bali"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "c6271c9da8c3164624840dbe3c52bf79261e00dd5ad2d8086270a9107947e9df"
+}

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into project_events (org_id, project_id, actor_id, from_status, to_status, reason)\n         values ($1, $2, $3, null, 'draft', 'Proyek dibuat')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b92b170ed923ca0e04d7b8476ad037ad0e9e119868e62c884e8cb41705119067"
+}

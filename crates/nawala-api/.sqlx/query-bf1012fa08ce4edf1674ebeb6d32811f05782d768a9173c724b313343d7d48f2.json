@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into orgs (id, name, slug, default_script) values ($1, $2, $3, 'jawa')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bf1012fa08ce4edf1674ebeb6d32811f05782d768a9173c724b313343d7d48f2"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update sign_choices set chosen = $2, source = 'pengguna' where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "184c6f904821d2046950bd57357f345d3884758a160bac5baa539bd8ac7711f6"
+}

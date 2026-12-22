@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update signs set status = $2 where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "sign_status",
+            "kind": {
+              "Enum": [
+                "perlu_cek",
+                "siap",
+                "diajukan",
+                "disetujui",
+                "revisi"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cc3aa1eb1606f6a5dfd94314d7434c2965e0f21d8fb78baaf4c63cec060ba558"
+}

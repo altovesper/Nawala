@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select kind as \"kind: AmbiguityKind\", lower(latin_span) as \"start!\", chosen,\n                  source as \"source: ChoiceSource\"\n           from sign_choices where sign_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind: AmbiguityKind",
+        "type_info": {
+          "Custom": {
+            "name": "ambiguity_kind",
+            "kind": {
+              "Enum": [
+                "vokal_e",
+                "murda",
+                "rekan",
+                "gugus",
+                "serapan"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "sign_choices",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "start!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "chosen",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sign_choices",
+            "name": "chosen"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "source: ChoiceSource",
+        "type_info": {
+          "Custom": {
+            "name": "choice_source",
+            "kind": {
+              "Enum": [
+                "bawaan",
+                "pengguna",
+                "glosarium"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "sign_choices",
+            "name": "source"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "0d3aac2d3297864e6d2873115bdafbd2e175d97370533edf377186ad31b696dc"
+}
