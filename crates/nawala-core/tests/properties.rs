@@ -15,7 +15,7 @@ const SUNDA_ONSETS: &[&str] = &[
     "k", "t", "p", "s", "m", "n", "b", "d", "g", "j", "l", "w", "c", "r", "y", "ng", "ny", "kr", "pr", "tr",
     "gy", "by", "pl", "kl",
 ];
-const SUNDA_VOWELS: &[&str] = &["a", "i", "u", "o", "\u{e9}", "e", "eu"];
+const SUNDA_VOWELS: &[&str] = &["a", "i", "u", "o", "\u{e9}", "\u{ea}", "eu"];
 /// Balinese has no dha or tha; r and y after a consonant are gantungan.
 const BALI_ONSETS: &[&str] = &[
     "k", "t", "p", "s", "m", "n", "b", "d", "g", "j", "l", "w", "c", "r", "y", "ng", "ny", "kr", "pr", "tr",
@@ -189,8 +189,10 @@ fn sundanese_taling_words_come_from_the_lexicon() {
     assert_eq!(t.confidence, Confidence::Pasti);
     assert_eq!(t.text, transliterate("Majaléngka", &sunda).text);
     assert_eq!(t.choices[0].source, ChoiceSource::Lexicon);
-    // A pepet entry changes nothing, so no choice is recorded.
-    assert_eq!(transliterate("sekolah", &sunda).choices, Vec::new());
+    // A pepet entry is pasti too, with the lexicon named as the source.
+    let sekolah = transliterate("sekolah", &sunda);
+    assert_eq!(sekolah.confidence, Confidence::Pasti);
+    assert_eq!(sekolah.choices[0].source, ChoiceSource::Lexicon);
 }
 
 #[test]
@@ -271,14 +273,15 @@ fn the_guideline_is_named_in_every_result() {
 }
 
 #[test]
-fn sundanese_e_is_pepet_without_asking() {
+fn sundanese_plain_e_defaults_to_pepet_and_asks() {
     let sunda = Options {
         script: Script::Sunda,
         ..Options::default()
     };
-    let t = transliterate("Bekasi", &sunda);
-    assert_eq!(t.confidence, Confidence::Pasti);
-    assert_eq!(t.choices, Vec::new());
+    // "Asep" is not in the lexicon: pepet by default, but never pasti.
+    let t = transliterate("Asep", &sunda);
+    assert_eq!(t.confidence, Confidence::PerluCek);
+    assert_eq!(t.choices.len(), 1);
     assert!(t.text.contains('\u{1BA8}'));
 }
 

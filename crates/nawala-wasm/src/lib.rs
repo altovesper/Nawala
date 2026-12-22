@@ -336,14 +336,15 @@ mod tests {
     }
 
     #[test]
-    fn sunda_has_no_e_choices() {
+    fn sunda_plain_e_is_a_choice_too() {
         let options = OptionsIn {
             script: Some("sunda".into()),
             ..OptionsIn::default()
         };
         let out = transliterate_utf16("kembang kecap", &options).unwrap();
-        assert_eq!(out.choices, vec![]);
-        assert_eq!(out.confidence, "pasti");
+        assert_eq!(out.choices.len(), 2);
+        assert!(out.choices.iter().all(|c| c.source == "default"));
+        assert_eq!(out.confidence, "perlu_cek");
     }
 
     #[test]

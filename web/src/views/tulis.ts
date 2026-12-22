@@ -240,9 +240,7 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
         h(
           'p',
           { class: 'panel-body panel-text' },
-          currentScript().id === 'sunda'
-            ? 'Di aksara Sunda, e tanpa aksen selalu dibaca pepet, jadi tidak ada yang perlu dipilih. Tulis é kalau bunyinya taling.'
-            : 'Tidak ada e yang perlu dipilih. Bunyinya sudah jelas dari ejaan, atau sudah kamu tulis dengan ê dan é.',
+          'Tidak ada e yang perlu dipilih. Bunyinya sudah jelas dari ejaan, dari kamus, atau sudah kamu tulis dengan ê dan é.',
         ),
       );
       return;
