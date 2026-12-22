@@ -1,0 +1,92 @@
+//! Property tests: no input panics, and unambiguous words survive a round trip.
+
+use nawala_core::{Confidence, EVowel, Options, Script, Spacing, read, transliterate};
+use proptest::prelude::*;
+
+const ONSETS: &[&str] = &[
+    "k", "t", "p", "s", "m", "n", "b", "d", "g", "j", "l", "w", "c", "r", "y", "ng", "ny", "dh", "th", "kr",
+    "pr", "tr", "gy", "by",
+];
+const VOWELS: &[&str] = &["a", "i", "u", "o", "é", "ê"];
+const CODAS: &[&str] = &["", "k", "t", "p", "s", "m", "n", "r", "h", "ng"];
+
+/// A word built from onset-vowel-coda syllables. Every syllable after the
+/// first has an onset, and the first never starts with h, so the word has
+/// one spelling and one reading.
+fn word() -> impl Strategy<Value = String> {
+    let syllable = (
+        prop::sample::select(ONSETS),
+        prop::sample::select(VOWELS),
+        prop::sample::select(CODAS),
+    );
+    (
+        prop::option::of(prop::sample::select(VOWELS)),
+        prop::collection::vec(syllable, 1..5),
+    )
+        .prop_map(|(lead, syllables)| {
+            let mut w = lead.unwrap_or_default().to_owned();
+            for (onset, vowel, coda) in syllables {
+                w.push_str(onset);
+                w.push_str(vowel);
+                w.push_str(coda);
+            }
+            w
+        })
+}
+
+proptest! {
+    #[test]
+    fn never_panics_and_segments_stay_in_bounds(input in "\\PC{0,40}") {
+        let t = transliterate(&input, &Options::default());
+        for s in &t.segments {
+            prop_assert!(s.latin.end <= input.len());
+            prop_assert!(s.aksara.end <= t.text.len());
+            prop_assert!(input.is_char_boundary(s.latin.start) && input.is_char_boundary(s.latin.end));
+            prop_assert!(t.text.is_char_boundary(s.aksara.start) && t.text.is_char_boundary(s.aksara.end));
+        }
+        let r = read(&input, Script::Jawa);
+        prop_assert!(r.segments.iter().all(|s| s.aksara.end <= input.len()));
+    }
+
+    #[test]
+    fn unambiguous_words_round_trip(words in prop::collection::vec(word(), 1..4)) {
+        let latin = words.join(" ");
+        let options = Options { spacing: Spacing::Keep, ..Options::default() };
+        let aksara = transliterate(&latin, &options);
+        prop_assert_eq!(aksara.confidence, Confidence::Pasti);
+        let back = read(&aksara.text, Script::Jawa).text;
+        prop_assert_eq!(back, latin.replace('ê', "e"));
+    }
+}
+
+#[test]
+fn a_plain_e_is_a_choice_and_can_be_overridden() {
+    let t = transliterate("sate", &Options::default());
+    assert_eq!(t.confidence, Confidence::PerluCek);
+    assert_eq!(t.choices.len(), 1);
+    assert_eq!(t.choices[0].latin, 3..4);
+    assert_eq!(t.choices[0].chosen, EVowel::Pepet);
+
+    let decided = Options {
+        e_choices: vec![(3, EVowel::Taling)],
+        ..Options::default()
+    };
+    let t = transliterate("sate", &decided);
+    assert_eq!(t.text, transliterate("saté", &Options::default()).text);
+    assert_eq!(t.choices[0].chosen, EVowel::Taling);
+}
+
+#[test]
+fn segments_map_each_syllable_to_its_latin() {
+    let input = "kembang";
+    let t = transliterate(input, &Options::default());
+    let latin: Vec<&str> = t.segments.iter().map(|s| &input[s.latin.clone()]).collect();
+    assert_eq!(latin, ["kem", "bang"]);
+    assert_eq!(&t.text[t.segments[1].aksara.clone()], "\u{A9A7}\u{A981}");
+}
+
+#[test]
+fn the_guideline_is_named_in_every_result() {
+    let t = transliterate("jawa", &Options::default());
+    assert!(t.guideline.contains("1996"));
+}

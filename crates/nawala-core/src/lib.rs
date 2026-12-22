@@ -1,7 +1,117 @@
 //! Transliteration core shared by the CLI, the web playground and the WASM build.
+//!
+//! Rules for each script live in `rules/*.toml`; the engine only knows
+//! syllable structure, so a new script is mostly a new table.
+
+use std::ops::Range;
+
+use serde::Serialize;
+
+mod latin;
+mod read;
+mod rules;
+mod transliterate;
 
 /// Version of the core, reported by every front end.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Target script.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Script {
+    #[default]
+    Jawa,
+}
+
+/// How spaces between Latin words are written.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Spacing {
+    /// Words run together, as the guidelines ask (scriptio continua).
+    #[default]
+    Continuous,
+    /// Spaces are kept, for signs and readers new to the script.
+    Keep,
+}
+
+/// The two ways to write an `e`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum EVowel {
+    /// ê as in "emas".
+    Pepet,
+    /// é as in "sate".
+    Taling,
+}
+
+/// Options for [`transliterate`].
+#[derive(Debug, Clone, Default)]
+pub struct Options {
+    pub script: Script,
+    pub spacing: Spacing,
+    /// Decisions for plain `e`, keyed by the byte offset of the `e` in the input.
+    pub e_choices: Vec<(usize, EVowel)>,
+}
+
+/// A span of Latin text and the aksara written for it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Segment {
+    pub latin: Range<usize>,
+    pub aksara: Range<usize>,
+}
+
+/// What kind of decision a [`Choice`] is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ChoiceKind {
+    EVowel,
+}
+
+/// A spot where the input does not decide the spelling.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Choice {
+    pub latin: Range<usize>,
+    pub kind: ChoiceKind,
+    pub chosen: EVowel,
+}
+
+/// Whether the result needs a human look.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Confidence {
+    Pasti,
+    PerluCek,
+}
+
+/// Result of [`transliterate`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Transliteration {
+    pub text: String,
+    pub segments: Vec<Segment>,
+    pub choices: Vec<Choice>,
+    pub confidence: Confidence,
+    /// The guideline the rules follow, shown with every result.
+    pub guideline: String,
+}
+
+/// Result of [`read`]. Segments map Latin output back to the aksara input.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Reading {
+    pub text: String,
+    pub segments: Vec<Segment>,
+}
+
+/// Latin to aksara.
+#[must_use]
+pub fn transliterate(input: &str, options: &Options) -> Transliteration {
+    transliterate::transliterate(input, options)
+}
+
+/// Aksara to Latin.
+#[must_use]
+pub fn read(input: &str, script: Script) -> Reading {
+    read::read(input, script)
+}
 
 #[cfg(test)]
 mod tests {
