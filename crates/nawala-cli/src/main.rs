@@ -58,6 +58,21 @@ enum Command {
         #[arg(long, value_enum, default_value_t = Aksara::Jawa)]
         aksara: Aksara,
     },
+    /// Periksa teks aksara dan jelaskan kesalahan tulisnya.
+    Periksa {
+        /// Aksara yang diperiksa.
+        #[arg(long, value_enum, default_value_t = Aksara::Jawa)]
+        aksara: Aksara,
+        /// Terapkan semua perbaikan aman lalu cetak teks hasilnya.
+        #[arg(long)]
+        perbaiki: bool,
+        /// Cetak temuan sebagai JSON.
+        #[arg(long)]
+        json: bool,
+        /// Teks aksara, atau `-` untuk membaca stdin.
+        #[arg(required = true)]
+        teks: Vec<String>,
+    },
     /// Tampilkan versi.
     Versi,
 }
@@ -66,12 +81,16 @@ enum Command {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 enum Aksara {
     Jawa,
+    Sunda,
+    Bali,
 }
 
 impl Aksara {
     fn script(self) -> Script {
         match self {
             Self::Jawa => Script::Jawa,
+            Self::Sunda => Script::Sunda,
+            Self::Bali => Script::Bali,
         }
     }
 }
@@ -126,8 +145,63 @@ fn run(command: Command) -> Result<(), Failure> {
             keluaran,
             aksara,
         } => papan::run(&daftar, &keluaran, aksara.script()),
+        Command::Periksa {
+            aksara,
+            perbaiki,
+            json,
+            teks,
+        } => periksa(aksara.script(), perbaiki, json, &teks),
         Command::Versi => print(&format!("nawala {}", nawala_core::VERSION)),
     }
+}
+
+/// Lists findings per line; exits with 1 when anything is left to fix.
+fn periksa(script: Script, perbaiki: bool, json: bool, teks: &[String]) -> Result<(), Failure> {
+    let input = gather(teks)?;
+    if perbaiki {
+        let fixed: Vec<String> = input
+            .lines()
+            .map(|line| nawala_core::fix_all(line, script))
+            .collect();
+        return print(&fixed.join("\n"));
+    }
+    let per_line: Vec<(usize, &str, Vec<nawala_core::Finding>)> = input
+        .lines()
+        .enumerate()
+        .map(|(i, line)| (i + 1, line, nawala_core::check(line, script)))
+        .collect();
+    let total: usize = per_line.iter().map(|(_, _, f)| f.len()).sum();
+    if json {
+        let all: Vec<&nawala_core::Finding> = per_line.iter().flat_map(|(_, _, f)| f).collect();
+        let body = serde_json::to_string_pretty(&all)
+            .map_err(|e| Failure::input(format!("gagal menyusun JSON: {e}")))?;
+        print(&body)?;
+    } else if total == 0 {
+        print("Tidak ada kesalahan yang ditemukan.")?;
+    } else {
+        let mut lines = Vec::new();
+        for (n, line, findings) in &per_line {
+            for f in findings {
+                let column = line.get(..f.range.start).map_or(0, |b| b.chars().count()) + 1;
+                let safe = if f.safe { " (bisa diperbaiki otomatis)" } else { "" };
+                lines.push(format!(
+                    "baris {n}, kolom {column}  {}  {}{safe}",
+                    f.code, f.message
+                ));
+            }
+        }
+        lines.push(format!(
+            "{total} temuan. Jalankan dengan --perbaiki untuk menerapkan perbaikan yang aman."
+        ));
+        print(&lines.join("\n"))?;
+    }
+    if total > 0 {
+        return Err(Failure {
+            message: String::new(),
+            code: 1,
+        });
+    }
+    Ok(())
 }
 
 fn tulis(script: Script, spasi: bool, json: bool, teks: &[String]) -> Result<(), Failure> {

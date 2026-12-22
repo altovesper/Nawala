@@ -122,6 +122,8 @@ pub struct Sign {
 fn aksara_face(script: Script) -> (&'static str, &'static str) {
     match script {
         Script::Jawa => ("'Noto Sans Javanese', sans-serif", "jv-Java"),
+        Script::Sunda => ("'Noto Sans Sundanese', sans-serif", "su-Sund"),
+        Script::Bali => ("'Noto Sans Balinese', sans-serif", "ban-Bali"),
     }
 }
 

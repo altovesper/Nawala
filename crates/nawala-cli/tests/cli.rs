@@ -247,3 +247,51 @@ fn papan_reports_a_missing_file() {
     assert_eq!(out.status.code(), Some(2));
     assert!(stderr(&out).contains("tidak bisa membuka"));
 }
+
+#[test]
+fn periksa_explains_and_fixes_a_wrong_order() {
+    // taling typed before its consonant (visual order) instead of after it
+    let wrong = "\u{A9BA}\u{A98F}";
+    let out = nawala(&["periksa", wrong]);
+    assert_eq!(out.status.code(), Some(1));
+    let text = stdout(&out);
+    assert!(text.contains("JW-ORD"), "{text}");
+    assert!(text.contains("baris 1, kolom 1"), "{text}");
+
+    let fixed = nawala(&["periksa", "--perbaiki", wrong]);
+    assert!(fixed.status.success());
+    assert_eq!(stdout(&fixed).trim_end(), "\u{A98F}\u{A9BA}");
+}
+
+#[test]
+fn periksa_is_quiet_on_correct_text() {
+    let good = nawala_core::transliterate(
+        "Bali",
+        &Options {
+            script: Script::Bali,
+            ..Options::default()
+        },
+    )
+    .text;
+    let out = nawala(&["periksa", "--aksara", "bali", &good]);
+    assert!(out.status.success(), "{}", stdout(&out));
+    assert!(stdout(&out).contains("Tidak ada kesalahan"));
+}
+
+#[test]
+fn tulis_supports_sunda_and_bali() {
+    for (aksara, script) in [("sunda", Script::Sunda), ("bali", Script::Bali)] {
+        let out = nawala(&["tulis", "--aksara", aksara, "kopi"]);
+        assert!(out.status.success());
+        let want = nawala_core::transliterate(
+            "kopi",
+            &Options {
+                script,
+                spacing: Spacing::Continuous,
+                ..Options::default()
+            },
+        )
+        .text;
+        assert_eq!(stdout(&out).trim_end(), want);
+    }
+}
