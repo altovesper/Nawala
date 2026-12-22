@@ -55,8 +55,16 @@ fn round_trip(latin: &str, script: Script) -> Result<(), TestCaseError> {
     };
     let aksara = transliterate(latin, &options);
     prop_assert_eq!(aksara.confidence, Confidence::Pasti);
+    // A plain e that the lexicon reads as taling (Sundanese "teh") comes
+    // back as é; every other e comes back plain.
+    let mut expected = latin.to_owned();
+    for c in aksara.choices.iter().rev() {
+        if c.source == ChoiceSource::Lexicon && c.chosen == EVowel::Taling {
+            expected.replace_range(c.latin.clone(), "\u{e9}");
+        }
+    }
     let back = read(&aksara.text, script).text;
-    prop_assert_eq!(back, latin.replace('\u{ea}', "e"));
+    prop_assert_eq!(back, expected.replace('\u{ea}', "e"));
     Ok(())
 }
 
