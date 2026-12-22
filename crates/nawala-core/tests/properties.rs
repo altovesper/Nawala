@@ -171,6 +171,20 @@ fn a_final_consonant_y_is_written_as_i() {
 }
 
 #[test]
+fn a_hyphen_inside_a_word_is_not_written() {
+    let t = transliterate("kupu-kupu", &Options::default());
+    assert_eq!(t.text, transliterate("kupu kupu", &Options::default()).text);
+    assert!(!t.text.contains('-'));
+    let kept = Options {
+        spacing: Spacing::Keep,
+        ..Options::default()
+    };
+    assert!(transliterate("kupu-kupu", &kept).text.contains('-'));
+    // A hyphen that does not join two words stays.
+    assert!(transliterate("- kupu", &Options::default()).text.contains('-'));
+}
+
+#[test]
 fn segments_map_each_syllable_to_its_latin() {
     let input = "kembang";
     let t = transliterate(input, &Options::default());

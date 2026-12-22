@@ -348,6 +348,17 @@ pub(crate) fn transliterate(input: &str, options: &Options) -> Transliteration {
                 w.segment(tok.start..tok.end, from);
                 i += 1;
             }
+            // A hyphen inside a word (kupu-kupu, oleh-oleh) is not
+            // written: the guidelines spell reduplication out in full. With
+            // spaces kept, it stays as it is.
+            Kind::Other('-')
+                if options.spacing == Spacing::Continuous
+                    && i > 0
+                    && toks[i - 1].is_letter()
+                    && toks.get(i + 1).is_some_and(Tok::is_letter) =>
+            {
+                i += 1;
+            }
             Kind::Other(c) => {
                 w.text.push(c);
                 i += 1;
