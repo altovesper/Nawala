@@ -44,19 +44,29 @@ proptest! {
             prop_assert!(input.is_char_boundary(s.latin.start) && input.is_char_boundary(s.latin.end));
             prop_assert!(t.text.is_char_boundary(s.aksara.start) && t.text.is_char_boundary(s.aksara.end));
         }
-        let r = read(&input, Script::Jawa);
-        prop_assert!(r.segments.iter().all(|s| s.aksara.end <= input.len()));
+        for script in Script::ALL {
+            let options = Options { script, ..Options::default() };
+            let t = transliterate(&input, &options);
+            prop_assert!(t.segments.iter().all(|s| s.aksara.end <= t.text.len()));
+            let r = read(&input, script);
+            prop_assert!(r.segments.iter().all(|s| s.aksara.end <= input.len()));
+        }
     }
 
     #[test]
-    fn checker_never_panics_and_safe_fixes_settle(input in "[\u{A980}-\u{A9DF} \u{200B}]{0,24}") {
-        for f in check(&input, Script::Jawa) {
-            prop_assert!(input.is_char_boundary(f.range.start) && input.is_char_boundary(f.range.end));
-            prop_assert!(f.code.starts_with("JW-"));
+    fn checker_never_panics_and_safe_fixes_settle(
+        jawa in "[\u{A980}-\u{A9DF} \u{200B}]{0,24}",
+        sunda in "[\u{1B80}-\u{1BBF}\u{1CC0}-\u{1CC7}| ]{0,24}",
+        bali in "[\u{1B00}-\u{1B7F} \u{200B}]{0,24}",
+    ) {
+        for (script, input) in [(Script::Jawa, jawa), (Script::Sunda, sunda), (Script::Bali, bali)] {
+            for f in check(&input, script) {
+                prop_assert!(input.is_char_boundary(f.range.start) && input.is_char_boundary(f.range.end));
+            }
+            let fixed = fix_all(&input, script);
+            let left: Vec<String> = check(&fixed, script).into_iter().filter(|f| f.safe).map(|f| f.code).collect();
+            prop_assert!(left.is_empty(), "{:?} left after fixing {:?}", left, input);
         }
-        let fixed = fix_all(&input, Script::Jawa);
-        let left: Vec<String> = check(&fixed, Script::Jawa).into_iter().filter(|f| f.safe).map(|f| f.code).collect();
-        prop_assert!(left.is_empty(), "{:?} left after fixing {:?}", left, input);
     }
 
     #[test]
@@ -100,4 +110,36 @@ fn segments_map_each_syllable_to_its_latin() {
 fn the_guideline_is_named_in_every_result() {
     let t = transliterate("jawa", &Options::default());
     assert!(t.guideline.contains("1996"));
+}
+
+#[test]
+fn sundanese_e_is_pepet_without_asking() {
+    let sunda = Options {
+        script: Script::Sunda,
+        ..Options::default()
+    };
+    let t = transliterate("Bekasi", &sunda);
+    assert_eq!(t.confidence, Confidence::Pasti);
+    assert_eq!(t.choices, Vec::new());
+    assert!(t.text.contains('\u{1BA8}'));
+}
+
+#[test]
+fn each_script_names_its_guideline() {
+    let guidelines: Vec<String> = Script::ALL
+        .into_iter()
+        .map(|script| {
+            transliterate(
+                "aksara",
+                &Options {
+                    script,
+                    ..Options::default()
+                },
+            )
+            .guideline
+        })
+        .collect();
+    assert!(guidelines[0].contains("Aksara Jawa"));
+    assert!(guidelines[1].contains("Aksara Sunda Baku (1997)"));
+    assert!(guidelines[2].contains("Aksara Bali (1996)"));
 }

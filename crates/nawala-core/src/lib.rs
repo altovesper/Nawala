@@ -22,6 +22,13 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub enum Script {
     #[default]
     Jawa,
+    Sunda,
+    Bali,
+}
+
+impl Script {
+    /// Every supported script, in the order front ends list them.
+    pub const ALL: [Script; 3] = [Script::Jawa, Script::Sunda, Script::Bali];
 }
 
 /// How spaces between Latin words are written.

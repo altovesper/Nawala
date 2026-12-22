@@ -59,6 +59,8 @@ struct Table {
     r_pepet_letter: Option<char>,
     l_pepet_letter: Option<char>,
     wrap: Option<char>,
+    /// A virama the guideline does not use (Sundanese stacking virama).
+    foreign_virama: Option<char>,
     /// Replacement for a lone vowel sign, keyed by the sign.
     carried: HashMap<char, String>,
 }
@@ -92,6 +94,7 @@ impl Table {
             &v.e_pepet,
             &v.e_taling,
             &v.o,
+            &v.eu,
             &rules.check.other_vowels,
         ] {
             put(sign, Class::Vowel);
@@ -115,12 +118,25 @@ impl Table {
         let letter = |u: &str| rules.consonants.get(u).and_then(|l| single(l));
         let carrier = letter(&rules.script.vowel_carrier);
         let mut lone_vowels = HashMap::new();
-        if let Some(h) = carrier {
-            for sign in [&v.i, &v.u, &v.e_pepet, &v.e_taling] {
-                if let Some(c) = single(sign) {
-                    lone_vowels.insert(c, format!("{h}{c}"));
-                }
+        let signs = [
+            (&v.i, "i"),
+            (&v.u, "u"),
+            (&v.e_pepet, "e"),
+            (&v.e_taling, "é"),
+            (&v.o, "o"),
+            (&v.eu, "eu"),
+        ];
+        for (sign, latin) in signs {
+            let Some(c) = single(sign) else { continue };
+            if let Some(h) = carrier {
+                lone_vowels.insert(c, format!("{h}{c}"));
+            } else if let Some(letter) = rules.independent_vowels.get(latin) {
+                lone_vowels.insert(c, letter.clone());
             }
+        }
+        put(&rules.check.foreign_virama, Class::Virama);
+        for letter in rules.independent_vowels.values() {
+            put(letter, Class::Base);
         }
         Self {
             classes,
@@ -136,6 +152,7 @@ impl Table {
             r_pepet_letter: single(&rules.independent.r_pepet),
             l_pepet_letter: single(&rules.independent.l_pepet),
             wrap: single(&rules.numerals.wrap),
+            foreign_virama: single(&rules.check.foreign_virama),
             carried: lone_vowels,
         }
     }
@@ -157,14 +174,21 @@ impl Table {
 
 fn table(script: Script) -> &'static Table {
     static JAWA: OnceLock<Table> = OnceLock::new();
-    match script {
-        Script::Jawa => JAWA.get_or_init(|| Table::new(for_script(script))),
-    }
+    static SUNDA: OnceLock<Table> = OnceLock::new();
+    static BALI: OnceLock<Table> = OnceLock::new();
+    let cell = match script {
+        Script::Jawa => &JAWA,
+        Script::Sunda => &SUNDA,
+        Script::Bali => &BALI,
+    };
+    cell.get_or_init(|| Table::new(for_script(script)))
 }
 
 fn prefix(script: Script) -> &'static str {
     match script {
         Script::Jawa => "JW",
+        Script::Sunda => "SD",
+        Script::Bali => "BL",
     }
 }
 
@@ -332,10 +356,19 @@ impl Checker<'_> {
         let nfc = ComposingNormalizerBorrowed::new_nfc();
         if !nfc.is_normalized(text) {
             let replacement = nfc.normalize(text).into_owned();
-            let message = "Urutan atau bentuk tanda pada aksara ini belum dinormalkan (NFC). Teks yang \
-                           tidak dinormalkan tampil sama, tetapi gagal dicocokkan saat dicari atau \
-                           dibandingkan."
-                .to_owned();
+            let decomposed_o = &self.rules.vowels.o_decomposed;
+            let message = if !decomposed_o.is_empty() && text.contains(decomposed_o.as_str()) {
+                format!(
+                    "{} ditulis sebagai dua karakter, taling + tedung. Bentuk bakunya (NFC) adalah satu \
+                     karakter U+1B40; bentuk terpisah tampil sama, tetapi gagal dicocokkan saat dicari \
+                     dan bisa tampil berbeda di fon lain.",
+                    capitalized(&self.rules.sign_name('\u{1B40}'))
+                )
+            } else {
+                "Urutan atau bentuk tanda pada aksara ini belum dinormalkan (NFC). Teks yang tidak \
+                 dinormalkan tampil sama, tetapi gagal dicocokkan saat dicari atau dibandingkan."
+                    .to_owned()
+            };
             self.push("NFC", 1, range.clone(), message, Some(Fix { range, replacement }));
             return;
         }
@@ -344,6 +377,9 @@ impl Checker<'_> {
             return;
         }
         if let Some(v) = marks.iter().position(|&m| self.class(m) == Some(Class::Virama)) {
+            if self.ch(marks[v]) == self.t.foreign_virama {
+                self.foreign_virama(marks[v]);
+            }
             self.virama_with_signs(&marks, v);
             return;
         }
@@ -355,6 +391,20 @@ impl Checker<'_> {
         }
         let after_virama = k > 0 && self.class(k - 1) == Some(Class::Virama);
         self.preferred_forms(k, &marks, after_virama);
+    }
+
+    fn foreign_virama(&mut self, m: usize) {
+        let virama = self.rules.names.virama.clone();
+        let message = format!(
+            "{} tidak memakai tanda bertumpuk ini. Gugus konsonan ditulis dengan {virama} yang tampak.",
+            self.rules.script.guideline
+        );
+        let range = self.span(m, m + 1);
+        let fix = Fix {
+            range: range.clone(),
+            replacement: self.rules.script.virama.clone(),
+        };
+        self.push("PAS", 2, range, message, Some(fix));
     }
 
     fn virama_with_signs(&mut self, marks: &[usize], v: usize) {
