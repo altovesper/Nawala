@@ -3,9 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ["docs/**", "**.md", "LICENSE"]
+    paths-ignore: ["docs/**", "**.md", "LICENSE", "web/**"]
   pull_request:
-    paths-ignore: ["docs/**", "**.md", "LICENSE"]
+    paths-ignore: ["docs/**", "**.md", "LICENSE", "web/**"]
 
 # One run per branch; a newer push cancels the older run.
 concurrency:
@@ -15,6 +15,9 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
+  # The API's queries are checked against crates/nawala-api/.sqlx; its
+  # database tests skip themselves when DATABASE_URL is not set.
+  SQLX_OFFLINE: "true"
 
 jobs:
   check:
