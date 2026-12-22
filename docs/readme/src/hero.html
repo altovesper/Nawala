@@ -1,17 +1,37 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../../web/node_modules/@fontsource/young-serif/400.css">
+<link rel="stylesheet" href="../../../web/node_modules/@fontsource/ibm-plex-mono/500.css">
+<link rel="stylesheet" href="../../../web/node_modules/@fontsource/noto-sans-javanese/400.css">
 <style>
-  :root { --bg:#F7F3EA; --ink:#1E2433; --line:#D9D1C0; }
+  :root { --bg:#F5EDDC; --leaf:#FBF5E6; --leaf2:#F2E5C4; --ink:#231E19; --soga:#7B4A26; --wedel:#1F4E79; --kunyit:#EDB42F; }
   * { box-sizing:border-box; margin:0 }
-  body { width:1600px; height:900px; background:var(--bg); position:relative; overflow:hidden }
-  .web { position:absolute; left:64px; top:64px; width:1180px; border:1px solid var(--line); border-radius:4px; overflow:hidden; background:#fff }
-  .bar { height:34px; background:#ECE6D8; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; padding:0 14px }
-  .bar i { width:10px; height:10px; border-radius:50%; background:#CFC6B4; display:block }
+  body { width:1600px; height:900px; background:var(--bg); position:relative; overflow:hidden; color:var(--ink) }
+  .doodle { position:absolute; inset:0; color:var(--soga) }
+  .web { position:absolute; left:56px; top:56px; width:1080px; border:2px solid var(--ink); border-radius:8px; overflow:hidden; background:var(--leaf); box-shadow:8px 8px 0 var(--soga) }
+  .bar { height:36px; background:var(--leaf2); border-bottom:2px solid var(--ink); display:flex; align-items:center; gap:8px; padding:0 14px }
+  .bar i { width:11px; height:11px; border-radius:50%; border:1.5px solid var(--ink); background:var(--bg); display:block }
   .web img { width:100%; display:block }
-  .phone { position:absolute; right:72px; top:96px; width:350px; height:740px; border:12px solid var(--ink); border-radius:42px; overflow:hidden; background:var(--ink) }
+  .phone { position:absolute; right:64px; top:72px; width:352px; height:756px; border:12px solid var(--ink); border-radius:42px; overflow:hidden; background:var(--ink); box-shadow:10px 10px 0 var(--soga) }
   .phone img { width:100%; display:block }
+  .tag { position:absolute; left:56px; bottom:44px; display:flex; align-items:baseline; gap:14px; padding:10px 20px 12px 52px; background:var(--kunyit); border:2px solid var(--ink); border-radius:6px; box-shadow:5px 5px 0 var(--soga) }
+  .tag::before { content:''; position:absolute; left:0; top:50%; width:34px; height:16px; margin-top:-8px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='16'%3E%3Cpath d='M0 11.5c4 0 7-1 10.5-3.5M10.5 8c3-5 10-5 13 0' fill='none' stroke='%237B4A26' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='10.5' cy='8' r='3.4' fill='%23F5EDDC' stroke='%23231E19' stroke-width='1.6'/%3E%3Ccircle cx='23.5' cy='8' r='3.4' fill='%23F5EDDC' stroke='%23231E19' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat }
+  .tag b { font:400 30px "Young Serif",serif }
+  .tag span { font:400 26px "Noto Sans Javanese",sans-serif; color:var(--wedel) }
+  .tag small { font:500 13px "IBM Plex Mono",monospace; letter-spacing:.12em }
 </style></head>
 <body>
+  <svg class="doodle" width="1600" height="900" aria-hidden="true">
+    <defs><pattern id="d" width="360" height="300" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.15" stroke-linecap="round">
+        <g transform="translate(62 66) rotate(45)"><ellipse cy="-16" rx="8.5" ry="14.5"/><ellipse cy="16" rx="8.5" ry="14.5"/><ellipse cx="-16" rx="14.5" ry="8.5"/><ellipse cx="16" rx="14.5" ry="8.5"/></g>
+        <g transform="translate(262 222) rotate(45) scale(.78)"><ellipse cy="-16" rx="8.5" ry="14.5"/><ellipse cy="16" rx="8.5" ry="14.5"/><ellipse cx="-16" rx="14.5" ry="8.5"/><ellipse cx="16" rx="14.5" ry="8.5"/></g>
+      </g>
+      <g fill="currentColor" fill-opacity="0.1" font-family="Noto Sans Javanese"><text x="214" y="92" font-size="34">ꦲ</text><text x="86" y="232" font-size="30">ꦤ</text><text x="318" y="138" font-size="26">ꦫ</text></g>
+    </pattern></defs>
+    <rect width="1600" height="900" fill="url(#d)"/>
+  </svg>
   <div class="web"><div class="bar"><i></i><i></i><i></i></div><img src="../../showcase/web-tulis.png" alt=""></div>
   <div class="phone"><img src="../../showcase/mobile-kamera.png" alt=""></div>
+  <div class="tag"><b>Nawala</b><span>ꦤꦮꦭ</span><small>LATIN · JAWA · SUNDA · BALI</small></div>
 </body></html>
