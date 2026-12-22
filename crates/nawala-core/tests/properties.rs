@@ -1,6 +1,8 @@
 //! Property tests: no input panics, and unambiguous words survive a round trip.
 
-use nawala_core::{Confidence, EVowel, Options, Script, Spacing, check, fix_all, read, transliterate};
+use nawala_core::{
+    ChoiceSource, Confidence, EVowel, Options, Script, Spacing, check, fix_all, read, transliterate,
+};
 use proptest::prelude::*;
 
 const JAWA_ONSETS: &[&str] = &[
@@ -53,8 +55,16 @@ fn round_trip(latin: &str, script: Script) -> Result<(), TestCaseError> {
     };
     let aksara = transliterate(latin, &options);
     prop_assert_eq!(aksara.confidence, Confidence::Pasti);
+    // A plain e that the lexicon reads as taling (Sundanese "teh") comes
+    // back as é; every other e comes back plain.
+    let mut expected = latin.to_owned();
+    for c in aksara.choices.iter().rev() {
+        if c.source == ChoiceSource::Lexicon && c.chosen == EVowel::Taling {
+            expected.replace_range(c.latin.clone(), "\u{e9}");
+        }
+    }
     let back = read(&aksara.text, script).text;
-    prop_assert_eq!(back, latin.replace('\u{ea}', "e"));
+    prop_assert_eq!(back, expected.replace('\u{ea}', "e"));
     Ok(())
 }
 
@@ -107,19 +117,142 @@ proptest! {
 
 #[test]
 fn a_plain_e_is_a_choice_and_can_be_overridden() {
-    let t = transliterate("sate", &Options::default());
+    // "sore" is not in the lexicon, so its e is the writer's call.
+    let t = transliterate("sore", &Options::default());
     assert_eq!(t.confidence, Confidence::PerluCek);
     assert_eq!(t.choices.len(), 1);
     assert_eq!(t.choices[0].latin, 3..4);
     assert_eq!(t.choices[0].chosen, EVowel::Pepet);
+    assert_eq!(t.choices[0].source, ChoiceSource::Default);
 
     let decided = Options {
         e_choices: vec![(3, EVowel::Taling)],
         ..Options::default()
     };
-    let t = transliterate("sate", &decided);
-    assert_eq!(t.text, transliterate("saté", &Options::default()).text);
+    let t = transliterate("sore", &decided);
+    assert_eq!(t.text, transliterate("soré", &Options::default()).text);
     assert_eq!(t.choices[0].chosen, EVowel::Taling);
+    assert_eq!(t.choices[0].source, ChoiceSource::Caller);
+}
+
+#[test]
+fn a_lexicon_word_is_pasti_and_names_the_lexicon() {
+    let t = transliterate("Sate Ayam", &Options::default());
+    assert_eq!(t.confidence, Confidence::Pasti);
+    assert_eq!(t.choices.len(), 1);
+    assert_eq!(t.choices[0].chosen, EVowel::Taling);
+    assert_eq!(t.choices[0].source, ChoiceSource::Lexicon);
+    assert_eq!(t.text, transliterate("Saté Ayam", &Options::default()).text);
+}
+
+#[test]
+fn one_unlisted_e_keeps_the_whole_result_perlu_cek() {
+    // "sate" is listed, "lembut" is not.
+    let t = transliterate("sate lembut", &Options::default());
+    assert_eq!(t.confidence, Confidence::PerluCek);
+    let sources: Vec<ChoiceSource> = t.choices.iter().map(|c| c.source).collect();
+    assert_eq!(sources, [ChoiceSource::Lexicon, ChoiceSource::Default]);
+}
+
+#[test]
+fn the_caller_wins_over_the_lexicon() {
+    let options = Options {
+        e_choices: vec![(3, EVowel::Pepet)],
+        ..Options::default()
+    };
+    let t = transliterate("sate", &options);
+    assert_eq!(t.choices[0].chosen, EVowel::Pepet);
+    assert_eq!(t.choices[0].source, ChoiceSource::Caller);
+}
+
+#[test]
+fn lexicons_are_per_script() {
+    let bali = Options {
+        script: Script::Bali,
+        ..Options::default()
+    };
+    // Dénpasar is in the Balinese list only.
+    assert_eq!(transliterate("Denpasar", &bali).confidence, Confidence::Pasti);
+    assert_eq!(
+        transliterate("Denpasar", &Options::default()).confidence,
+        Confidence::PerluCek
+    );
+}
+
+#[test]
+fn sundanese_taling_words_come_from_the_lexicon() {
+    let sunda = Options {
+        script: Script::Sunda,
+        ..Options::default()
+    };
+    let t = transliterate("Majalengka", &sunda);
+    assert_eq!(t.confidence, Confidence::Pasti);
+    assert_eq!(t.text, transliterate("Majaléngka", &sunda).text);
+    assert_eq!(t.choices[0].source, ChoiceSource::Lexicon);
+    // A pepet entry changes nothing, so no choice is recorded.
+    assert_eq!(transliterate("sekolah", &sunda).choices, Vec::new());
+}
+
+#[test]
+fn a_final_consonant_y_is_written_as_i() {
+    for script in Script::ALL {
+        let options = Options {
+            script,
+            ..Options::default()
+        };
+        for (english, said) in [
+            ("Rudy", "Rudi"),
+            ("laundry", "laundri"),
+            ("Tommy", "Tommi"),
+            ("Fany", "Fani"),
+        ] {
+            assert_eq!(
+                transliterate(english, &options).text,
+                transliterate(said, &options).text,
+                "{script:?} {english}"
+            );
+        }
+        // After a vowel the y stays a consonant.
+        assert_ne!(
+            transliterate("Sunday", &options).text,
+            transliterate("Sundai", &options).text
+        );
+    }
+}
+
+#[test]
+fn a_nasal_inside_a_word_closes_its_syllable() {
+    let sunda = Options {
+        script: Script::Sunda,
+        ..Options::default()
+    };
+    // han-ra-tu: na with pamaeh, then ra, never na with panyakra.
+    let t = transliterate("Pelabuhanratu", &sunda).text;
+    assert!(t.contains("\u{1B94}\u{1BAA}\u{1B9B}"), "{t:?}");
+    assert!(!t.contains("\u{1B94}\u{1BA2}"), "{t:?}");
+    // Javanese pangrawit: cecak for ng, then ra.
+    let t = transliterate("pangrawit", &Options::default()).text;
+    assert!(t.contains("\u{A981}\u{A9AB}"), "{t:?}");
+    // Other consonants still take the medial: Indramayu keeps d + cakra.
+    assert!(
+        transliterate("Indramayu", &Options::default())
+            .text
+            .contains("\u{A9A2}\u{A9BF}")
+    );
+}
+
+#[test]
+fn a_hyphen_inside_a_word_is_not_written() {
+    let t = transliterate("kupu-kupu", &Options::default());
+    assert_eq!(t.text, transliterate("kupu kupu", &Options::default()).text);
+    assert!(!t.text.contains('-'));
+    let kept = Options {
+        spacing: Spacing::Keep,
+        ..Options::default()
+    };
+    assert!(transliterate("kupu-kupu", &kept).text.contains('-'));
+    // A hyphen that does not join two words stays.
+    assert!(transliterate("- kupu", &Options::default()).text.contains('-'));
 }
 
 #[test]

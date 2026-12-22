@@ -11,6 +11,10 @@ authors.workspace = true
 [lints]
 workspace = true
 
+# Criterion runs the benchmarks; the default bench harness would reject its flags.
+[lib]
+bench = false
+
 [dependencies]
 serde = { workspace = true }
 toml = { workspace = true }
@@ -18,3 +22,8 @@ icu_normalizer = { workspace = true }
 
 [dev-dependencies]
 proptest = { workspace = true }
+criterion = { workspace = true }
+
+[[bench]]
+name = "engine"
+harness = false

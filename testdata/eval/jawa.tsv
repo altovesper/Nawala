@@ -1,0 +1,190 @@
+# Evaluation set for Latin -> aksara Jawa, written by hand. It is kept apart
+# from the gold set in testdata/jawa.tsv: the gold set guards the rules in
+# tests, this set measures how often the default output is right.
+# Columns: latin as people type it (no accents), expected aksara as sign
+# names (see crates/nawala-core/tests/support/signs.rs), category:
+# word, place, person, loan, number, sentence. Spacing is continuous.
+# The expected spelling follows how the word is said: every e is written
+# as the pepet or taling it really is, and loanwords spelled the English
+# way are written as pronounced ("laundry" as londri). Following Pedoman Penulisan Aksara Jawa (1996), without murda.
+banyu	ba nya suku	word
+geni	ga pepet na wulu	word
+segara	sa pepet ga ra	word
+gunung	ga suku na suku cecak	word
+alas	ha la sa pangkon	word
+sawah	sa wa wignyan	word
+kali	ka la wulu	word
+dalan	da la na pangkon	word
+wong	wa taling tarung cecak	word
+bocah	ba taling tarung ca wignyan	word
+sekar	sa pepet ka layar	word
+wedang	wa pepet da cecak	word
+sega	sa pepet ga	word
+gethuk	ga pepet tha suku ka pangkon	word
+jenang	ja pepet na cecak	word
+tempe	ta taling ma pangkon pa taling	word
+sate	sa ta taling	word
+kowe	ka taling tarung wa taling	word
+dhewe	dha taling wa taling	word
+gedhe	ga pepet dha taling	word
+cilik	ca wulu la wulu ka pangkon	word
+becik	ba pepet ca wulu ka pangkon	word
+mlebu	ma pangkon la pepet ba suku	word
+metu	ma pepet ta suku	word
+rawuh	ra wa suku wignyan	word
+matur	ma ta suku layar	word
+nuwun	na suku wa suku na pangkon	word
+pendhapa	pa pepet na pangkon dha pa	word
+kethoprak	ka taling tha taling tarung pa cakra ka pangkon	word
+wayang	wa ya cecak	word
+gamelan	ga ma pepet la na pangkon	word
+batik	ba ta wulu ka pangkon	word
+keris	ka pepet ra wulu sa pangkon	word
+blangkon	ba pangkon la cecak ka taling tarung na pangkon	word
+desa	da taling sa	word
+kantor	ka na pangkon ta taling tarung layar	word
+kelurahan	ka pepet la suku ra ha na pangkon	word
+kecamatan	ka pepet ca ma ta na pangkon	word
+kabupaten	ka ba suku pa ta taling na pangkon	word
+masjid	ma sa pangkon ja wulu da pangkon	word
+gereja	ga pepet ra taling ja	word
+jembatan	ja pepet ma pangkon ba ta na pangkon	word
+lapangan	la pa nga na pangkon	word
+perpustakaan	pa pepet layar pa suku sa pangkon ta ka ha na pangkon	word
+warung	wa ra suku cecak	word
+bengkel	ba pepet cecak ka taling la pangkon	word
+tengah	ta pepet nga wignyan	word
+wetan	wa taling ta na pangkon	word
+kulon	ka suku la taling tarung na pangkon	word
+kidul	ka wulu da suku la pangkon	word
+ngombe	nga taling tarung ma pangkon ba taling	word
+cedhak	ca pepet dha ka pangkon	word
+pinter	pa wulu na pangkon ta pepet layar	word
+seneng	sa pepet na pepet cecak	word
+dalem	da ngalelet ma pangkon	word
+kupu-kupu	ka suku pa suku ka suku pa suku	word
+Semarang	sa pepet ma ra cecak	place
+Kebumen	ka pepet ba suku ma pepet na pangkon	place
+Tegal	ta pepet ga la pangkon	place
+Pekalongan	pa pepet ka la taling tarung nga na pangkon	place
+Klaten	ka pangkon la ta taling na pangkon	place
+Rembang	pacerek ma pangkon ba cecak	place
+Jepara	ja pepet pa ra	place
+Temanggung	ta pepet ma cecak ga suku cecak	place
+Magelang	ma ga pepet la cecak	place
+Sragen	sa cakra ga pepet na pangkon	place
+Kediri	ka pepet da wulu ra wulu	place
+Sleman	sa pangkon la pepet ma na pangkon	place
+Purwokerto	pa suku layar wa taling tarung ka pepet layar ta taling tarung	place
+Demak	da taling ma ka pangkon	place
+Kotagedhe	ka taling tarung ta ga pepet dha taling	place
+Bantul	ba na pangkon ta suku la pangkon	place
+Wonosari	wa taling tarung na taling tarung sa ra wulu	place
+Wonogiri	wa taling tarung na taling tarung ga wulu ra wulu	place
+Boyolali	ba taling tarung ya taling tarung la la wulu	place
+Sukoharjo	sa suku ka taling tarung ha layar ja taling tarung	place
+Karanganyar	ka ra nga nya layar	place
+Surakarta	sa suku ra ka layar ta	place
+Malioboro	ma la wulu ya taling tarung ba taling tarung ra taling tarung	place
+Prambanan	pa cakra ma pangkon ba na na pangkon	place
+Borobudur	ba taling tarung ra taling tarung ba suku da suku layar	place
+Kudus	ka suku da suku sa pangkon	place
+Blora	ba pangkon la taling tarung ra	place
+Cilacap	ca wulu la ca pa pangkon	place
+Banyumas	ba nya suku ma sa pangkon	place
+Banjarnegara	ba na pangkon ja layar na pepet ga ra	place
+Wonosobo	wa taling tarung na taling tarung sa taling tarung ba taling tarung	place
+Madiun	ma da wulu ya suku na pangkon	place
+Ponorogo	pa taling tarung na taling tarung ra taling tarung ga taling tarung	place
+Ngawi	nga wa wulu	place
+Gunungkidul	ga suku na suku cecak ka wulu da suku la pangkon	place
+Kulonprogo	ka suku la taling tarung na pangkon pa cakra taling tarung ga taling tarung	place
+Parangtritis	pa ra cecak ta cakra wulu ta wulu sa pangkon	place
+Salatiga	sa la ta wulu ga	place
+Ungaran	ha suku nga ra na pangkon	place
+Mertoyudan	ma pepet layar ta taling tarung ya suku da na pangkon	place
+Kopeng	ka taling tarung pa pepet cecak	place
+Pengging	pa pepet cecak ga wulu cecak	place
+Mojokerto	ma taling tarung ja taling tarung ka pepet layar ta taling tarung	place
+Tawangmangu	ta wa cecak ma nga suku	place
+Budi	ba suku da wulu	person
+Siti	sa wulu ta wulu	person
+Agus	ha ga suku sa pangkon	person
+Dewi	da taling wa wulu	person
+Rina	ra wulu na	person
+Andi	ha na pangkon da wulu	person
+Andy	ha na pangkon da wulu	person
+Rudy	ra suku da wulu	person
+Hendra	ha taling na pangkon da cakra	person
+Bambang	ba ma pangkon ba cecak	person
+Joko	ja taling tarung ka taling tarung	person
+Sri	sa cakra wulu	person
+Wahyu	wa wignyan ya suku	person
+Eko	ha taling ka taling tarung	person
+Endang	ha pepet na pangkon da cecak	person
+Slamet	sa pangkon la ma pepet ta pangkon	person
+Sutrisno	sa suku ta cakra wulu sa pangkon na taling tarung	person
+Lestari	ngalelet sa pangkon ta ra wulu	person
+Wulan	wa suku la na pangkon	person
+Dimas	da wulu ma sa pangkon	person
+Teguh	ta pepet ga suku wignyan	person
+Setiawan	sa pepet ta wulu ya wa na pangkon	person
+Prasetyo	pa cakra sa pepet ta pengkal taling tarung	person
+Kurniawan	ka suku layar na wulu ya wa na pangkon	person
+Taufik	ta ha suku pa cecaktelu wulu ka pangkon	person
+Tommy	ta taling tarung ma wulu	person
+Hendry	ha taling na pangkon da cakra wulu	person
+televisi	ta taling la taling pa cecaktelu wulu sa wulu	loan
+komputer	ka taling tarung ma pangkon pa suku ta pepet layar	loan
+internet	ha wulu na pangkon ta pepet layar na taling ta pangkon	loan
+hotel	ha taling tarung ta taling la pangkon	loan
+taksi	ta ka pangkon sa wulu	loan
+apotek	ha pa taling tarung ta taling ka pangkon	loan
+salon	sa la taling tarung na pangkon	loan
+kafe	ka pa cecaktelu taling	loan
+klinik	ka pangkon la wulu na wulu ka pangkon	loan
+dokter	da taling tarung ka pangkon ta pepet layar	loan
+parkir	pa layar ka wulu layar	loan
+toilet	ta taling tarung wa wulu la taling ta pangkon	loan
+elektronik	ha taling la taling ka pangkon ta cakra taling tarung na wulu ka pangkon	loan
+fotokopi	pa cecaktelu taling tarung ta taling tarung ka taling tarung pa wulu	loan
+bioskop	ba wulu ya taling tarung sa pangkon ka taling tarung pa pangkon	loan
+universitas	ha suku na wulu pa cecaktelu pepet layar sa wulu ta sa pangkon	loan
+stasiun	sa pangkon ta sa wulu ya suku na pangkon	loan
+terminal	ta pepet layar ma wulu na la pangkon	loan
+radio	ra da wulu ya taling tarung	loan
+video	pa cecaktelu wulu da taling ya taling tarung	loan
+festival	pa cecaktelu taling sa pangkon ta wulu pa cecaktelu la pangkon	loan
+musik	ma suku sa wulu ka pangkon	loan
+laundry	la taling tarung na pangkon da cakra wulu	loan
+coffee	ka taling tarung pa wulu	loan
+mall	ma taling tarung la pangkon	loan
+17 Agustus 1945	pangkat d1 d7 pangkat ha ga suku sa pangkon ta suku sa pangkon pangkat d1 d9 d4 d5 pangkat	number
+Gang 3	ga cecak pangkat d3 pangkat	number
+Nomor 12	na taling tarung ma taling tarung layar pangkat d1 d2 pangkat	number
+Blok 7	ba pangkon la taling tarung ka pangkon pangkat d7 pangkat	number
+Kios 21	ka wulu ya taling tarung sa pangkon pangkat d2 d1 pangkat	number
+1998	pangkat d1 d9 d9 d8 pangkat	number
+100	pangkat d1 d0 d0 pangkat	number
+1 Januari	pangkat d1 pangkat ja na suku wa ra wulu	number
+Tahun 2027	ta ha suku na pangkon pangkat d2 d0 d2 d7 pangkat	number
+Lantai 3	la na pangkon ta ha wulu pangkat d3 pangkat	number
+Jalan Solo 45	ja la na pangkon sa taling tarung la taling tarung pangkat d4 d5 pangkat	number
+Sugeng rawuh	sa suku ga pepet cecak ra wa suku wignyan	sentence
+Matur nuwun	ma ta suku layar na suku wa suku na pangkon	sentence
+Mangga pinarak	ma cecak ga pa wulu na ra ka pangkon	sentence
+Aja buang sampah ing kali.	ha ja ba suku wa cecak sa ma pangkon pa wignyan ha wulu cecak ka la wulu lungsi	sentence
+Tulung, aja ngebut.	ta suku la suku cecak lingsa ha ja nga pepet ba suku ta pangkon lungsi	sentence
+Kula badhe tindak dhateng peken.	ka suku la ba dha taling ta wulu na pangkon da ka pangkon dha ta pepet cecak pa pepet ka pepet na pangkon lungsi	sentence
+Omahku cedhak pasar.	ha taling tarung ma wignyan ka suku ca pepet dha ka pangkon pa sa layar lungsi	sentence
+Bapak tindak kantor.	ba pa ka pangkon ta wulu na pangkon da ka pangkon ka na pangkon ta taling tarung layar lungsi	sentence
+Ibu tumbas sayur.	ha wulu ba suku ta suku ma pangkon ba sa pangkon sa ya suku layar lungsi	sentence
+Wong Jawa aja ilang Jawane.	wa taling tarung cecak ja wa ha ja ha wulu la cecak ja wa na taling lungsi	sentence
+Jalan Malioboro, Yogyakarta.	ja la na pangkon ma la wulu ya taling tarung ba taling tarung ra taling tarung lingsa ya taling tarung ga pengkal ka layar ta lungsi	sentence
+Toko buku lan alat tulis	ta taling tarung ka taling tarung ba suku ka suku la na pangkon ha la ta pangkon ta suku la wulu sa pangkon	sentence
+Rumah makan sederhana	ra suku ma wignyan ma ka na pangkon sa pepet da pepet layar ha na	sentence
+Kantor desa Sukamaju	ka na pangkon ta taling tarung layar da taling sa sa suku ka ma ja suku	sentence
+Dilarang parkir ing ngarep lawang.	da wulu la ra cecak pa layar ka wulu layar ha wulu cecak nga pacerek pa pangkon la wa cecak lungsi	sentence
+Pasar Beringharjo bukak saben dina.	pa sa layar ba pepet ra wulu cecak ha layar ja taling tarung ba suku ka ka pangkon sa ba pepet na pangkon da wulu na lungsi	sentence
+Selamat datang	sa pepet la ma ta pangkon da ta cecak	sentence
+Sate kambing lan wedang jahe	sa ta taling ka ma pangkon ba wulu cecak la na pangkon wa pepet da cecak ja ha taling	sentence

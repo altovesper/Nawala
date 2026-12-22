@@ -9,6 +9,7 @@ use serde::Serialize;
 
 mod check;
 mod latin;
+mod lexicon;
 mod read;
 mod rules;
 mod transliterate;
@@ -75,15 +76,30 @@ pub enum ChoiceKind {
     EVowel,
 }
 
+/// Who made a [`Choice`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ChoiceSource {
+    /// Nothing decided it; the engine fell back to pepet.
+    Default,
+    /// The caller decided it through [`Options::e_choices`].
+    Caller,
+    /// The word is in the e lexicon (`rules/lexicon.toml`), which records
+    /// how its `e` is pronounced.
+    Lexicon,
+}
+
 /// A spot where the input does not decide the spelling.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Choice {
     pub latin: Range<usize>,
     pub kind: ChoiceKind,
     pub chosen: EVowel,
+    pub source: ChoiceSource,
 }
 
-/// Whether the result needs a human look.
+/// Whether the result needs a human look. A result is pasti when every
+/// choice in it came from the lexicon.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Confidence {
