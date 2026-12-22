@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 
 use common::{api, org, with_db};
 
-const CSV: &str = "nama,jenis\nKantor Desa,kantor\nPasar Baru,usaha\n";
+const CSV: &str = "nama,jenis\nKantor Kembang,kantor\nPasar Baru,usaha\n";
 
 fn sign_with<'a>(list: &'a Value, latin: &str) -> &'a Value {
     list["items"]
@@ -32,7 +32,7 @@ async fn full_flow_from_csv_to_export() {
                 Method::POST,
                 "/api/v1/projects",
                 &keys.writer,
-                &json!({ "name": "Kantor Desa Alpha, 2 papan" }),
+                &json!({ "name": "Kantor Kembang Alpha, 2 papan" }),
             )
             .await;
         assert_eq!(status, StatusCode::CREATED, "{project}");
@@ -66,7 +66,7 @@ async fn full_flow_from_csv_to_export() {
             .await;
         assert_eq!(list["per_page"], 5);
         assert_eq!(list["total"], 2);
-        assert_eq!(list["items"][0]["latin"], "Kantor Desa");
+        assert_eq!(list["items"][0]["latin"], "Kantor Kembang");
         assert_eq!(list["items"][0]["status"], "perlu_cek");
         assert_eq!(list["items"][0]["status_label"], "Perlu cek");
 
@@ -83,7 +83,10 @@ async fn full_flow_from_csv_to_export() {
         assert_eq!(err["kode"], "papan_belum_siap");
 
         // Resolve the choice.
-        let sid = sign_with(&list, "Kantor Desa")["id"].as_str().unwrap().to_owned();
+        let sid = sign_with(&list, "Kantor Kembang")["id"]
+            .as_str()
+            .unwrap()
+            .to_owned();
         let (_, detail) = api
             .call(
                 Method::GET,
@@ -198,14 +201,14 @@ async fn full_flow_from_csv_to_export() {
             .await;
         assert_eq!(status, StatusCode::OK, "{doc}");
         assert_eq!(doc["signs"].as_array().unwrap().len(), 2);
-        assert_eq!(doc["signs"][0]["latin"], "Kantor Desa");
+        assert_eq!(doc["signs"][0]["latin"], "Kantor Kembang");
         assert_eq!(doc["signs"][0]["approved_by"], keys.reviewer_name.as_str());
         assert_eq!(doc["signs"][0]["rule_version"], nawala_core::VERSION);
         assert_eq!(doc["organisation"], "Organisasi alpha");
 
         let svg = doc["signs"][0]["svg"].as_str().unwrap();
         assert!(svg.contains("<svg"), "{svg}");
-        assert!(svg.contains("Kantor Desa"));
+        assert!(svg.contains("Kantor Kembang"));
 
         // The same preview, one sign at a time.
         let (status, preview) = api
