@@ -1,5 +1,6 @@
 //! Latin to aksara.
 
+use std::borrow::Cow;
 use std::ops::Range;
 
 use crate::latin::{EMark, Kind, Tok, Vowel, tokenize};
@@ -76,6 +77,48 @@ fn syllables(rules: &Rules, word: &[Tok]) -> Vec<Syllable> {
     out
 }
 
+/// A word-final `y` after a consonant is the vowel i, as in loanwords and
+/// names spelled the English way ("laundry", "Rudy", "Hendry"). Javanese,
+/// Sundanese, Balinese and Indonesian words never end in consonant + y, so
+/// this reads such words the way they are said instead of writing a dead
+/// ya. The digraphs `ny` and `sy` at the end of a word ("Fany") split into
+/// their first letter and i for the same reason.
+fn final_y_as_i(word: &[Tok]) -> Cow<'_, [Tok]> {
+    let [.., before, last] = word else {
+        return Cow::Borrowed(word);
+    };
+    let before_is_consonant = matches!(before.kind, Kind::Cons(_));
+    let applies = match last.kind {
+        Kind::Cons("y") => before_is_consonant,
+        Kind::Cons("ny" | "sy") => !before_is_consonant,
+        _ => false,
+    };
+    if !applies {
+        return Cow::Borrowed(word);
+    }
+    let last = *last;
+    let mut out = word.to_vec();
+    let n = out.len();
+    match last.kind {
+        Kind::Cons("y") => out[n - 1].kind = Kind::Vowel(Vowel::I),
+        Kind::Cons(digraph) => {
+            // Both letters are ASCII, so the split is one byte in.
+            out[n - 1] = Tok {
+                kind: Kind::Cons(if digraph == "ny" { "n" } else { "s" }),
+                start: last.start,
+                end: last.start + 1,
+            };
+            out.push(Tok {
+                kind: Kind::Vowel(Vowel::I),
+                start: last.start + 1,
+                end: last.end,
+            });
+        }
+        _ => {}
+    }
+    Cow::Owned(out)
+}
+
 struct Writer<'a> {
     rules: &'a Rules,
     options: &'a Options,
@@ -128,6 +171,7 @@ impl Writer<'_> {
     }
 
     fn word(&mut self, word: &[Tok]) {
+        let word = &*final_y_as_i(word);
         let mut previous: Option<Vowel> = None;
         for syl in syllables(self.rules, word) {
             let first = syl.onset.first().or(syl.vowel.as_ref()).or(syl.coda.first());

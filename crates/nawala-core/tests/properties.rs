@@ -144,6 +144,33 @@ fn a_nasal_inside_a_word_closes_its_syllable() {
 }
 
 #[test]
+fn a_final_consonant_y_is_written_as_i() {
+    for script in Script::ALL {
+        let options = Options {
+            script,
+            ..Options::default()
+        };
+        for (english, said) in [
+            ("Rudy", "Rudi"),
+            ("laundry", "laundri"),
+            ("Tommy", "Tommi"),
+            ("Fany", "Fani"),
+        ] {
+            assert_eq!(
+                transliterate(english, &options).text,
+                transliterate(said, &options).text,
+                "{script:?} {english}"
+            );
+        }
+        // After a vowel the y stays a consonant.
+        assert_ne!(
+            transliterate("Sunday", &options).text,
+            transliterate("Sundai", &options).text
+        );
+    }
+}
+
+#[test]
 fn segments_map_each_syllable_to_its_latin() {
     let input = "kembang";
     let t = transliterate(input, &Options::default());
