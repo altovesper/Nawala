@@ -10,7 +10,8 @@
     "build": "npm run wasm && npm run vendor && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "icons": "node scripts/icons.mjs",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "readme": "node scripts/readme.mjs"
   },
   "dependencies": {
     "@fontsource/hanken-grotesk": "5.3.1",
