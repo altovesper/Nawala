@@ -78,25 +78,31 @@ Aksara -> NFC -> pemecah klaster (icu_segmenter) -> pemeriksa tata bahasa klaste
 | proyek | `project` | Kumpulan papan untuk satu klien |
 | ajukan / setujui / minta revisi | `submit` / `approve` / `request_changes` | Status tinjauan |
 
-## 6. Base design (register formal, tenang)
+## 6. Base design (register hangat dan main-main: lontar dan batik)
 
-Nawala dipakai untuk urusan resmi (papan kantor, tinjauan dinas), jadi register-nya formal: tenang, garis halus, tanpa doodle dan tanpa bayangan keras. Gagasan visual tunggalnya: **halaman naskah lontar**, yaitu bidang memanjang dengan garis tipis horizontal, tempat aksara selalu tampil lebih besar dan berada di atas huruf Latin, persis seperti di papan nama.
+Pemakai utamanya pemilik usaha, guru, dan siswa yang takut salah tulis aksara, jadi Nawala memakai register santai keluarga SCRIPTA: krem, garis tinta 2 px, bayangan offset keras, eyebrow mono. Supaya tidak menjadi salinan Jajanin, gagasan visual tunggalnya diambil dari bahannya sendiri: **lontar dan batik**. Panel utama adalah *bilah lontar* (daun panjang berwarna daun kering, garis tinta, dua lubang tali di ujung kepala) dengan bayangan **soga**, bukan hitam. Di belakang semuanya ada pola sangat samar dari kelopak kawung dan aksara ꦲ ꦤ ꦕ ꦫ ꦏ, awal hanacaraka.
 
 | Token | Nilai | Alasan |
 |---|---|---|
-| Latar | `#F7F3EA` daun lontar kering | Hangat, kontras tinggi dengan tinta |
-| Permukaan | `#FFFDF8` | Kartu dan panel |
-| Tinta | `#1E2433` | Teks utama, kontras AA di kedua latar |
-| Garis | `#D9D1C0`, 1 px | Pemisah halus, seperti garis lontar |
-| Aksen | `#1F4E79` biru nila | Tautan, fokus, tombol utama |
-| Pasti | `#2F6B3A` | Ditulis sebagai kata "pasti" |
-| Perlu cek | `#9A6400` | Ditulis sebagai kata "perlu cek", garis bawah putus-putus |
-| Salah | `#A23B2A` | Temuan pemeriksa |
-| Radius | 4 px (kartu dan tombol) | Formal, tidak kapsul |
-| Bayangan | tidak ada | Batas memakai garis 1 px |
+| Latar | `#F5EDDC` krem | Kertas hangat yang membuat bilah lontar menonjol tanpa garis tambahan |
+| Daun (permukaan) | `#FBF5E6` | Warna lontar kering; kontras tinta tetap di atas 14:1 |
+| Kepala daun | `#F2E5C4` dengan serat tipis | Membedakan kepala panel seperti ujung daun yang lebih tua |
+| Garis | `#E0CFAB` 1 px | Garis baris di bawah aksara, seperti garis pada lontar |
+| Tinta | `#231E19` | Teks dan garis 2 px; hitam hangat seperti jelaga pada lontar |
+| Indigo wedel | `#1F4E79` | Tombol utama dan tautan; sama dengan ubin logo |
+| Soga | `#7B4A26` | Bayangan offset dan eyebrow; cokelat batik yang membedakan Nawala dari bayangan hitam Jajanin |
+| Kunyit | `#EDB42F`, lembut `#F8E2A6` | Sorotan suku kata, aksara terpilih, tab aktif, cincin fokus; kuning hangat dari pewarna batik yang tidak tertukar dengan warna status |
+| Pasti | `#2E6A38` | Ditulis sebagai kata "pasti" (AA di daun dan latar) |
+| Perlu cek | `#8C5A00` | Ditulis sebagai kata "perlu cek", garis bawah putus-putus |
+| Salah | `#A13724` | Temuan pemeriksa, garis bergelombang |
+| Radius | 6 px panel, 4 px tombol dan tag | Sudut kecil yang ramah, tidak kapsul |
+| Bayangan | `3px 3px 0` tombol, `5px 5px 0` panel, warna soga, tanpa blur | Memberi rasa tempelan kertas yang bisa ditekan |
+| Fokus | Garis tinta 2 px + cincin kunyit 3 px | Terlihat jelas di krem, sesuai warna sorotan |
 
-- **Huruf:** Source Serif 4 untuk judul, Hanken Grotesk untuk isi, IBM Plex Mono untuk kode aturan dan teks Latin di bawah aksara, Noto Sans Javanese, Sundanese, dan Balinese untuk aksara (semuanya OFL).
-- **Ukuran aksara** minimal 1,6 kali teks Latin di sampingnya, dengan tinggi baris longgar karena pasangan dan sandhangan bertumpuk ke atas dan ke bawah.
+- **Huruf:** **Young Serif** untuk judul, karena serif tebal berkarakter cetak papan ini hangat dan terbaca dari jauh tanpa meminjam huruf produk saudara. Hanken Grotesk untuk isi, IBM Plex Mono untuk eyebrow, kode aturan, dan Latin di bawah aksara, Noto Sans Javanese, Sundanese, dan Balinese untuk aksara (semuanya OFL, di-host sendiri lewat @fontsource).
+- **Aksara adalah bintangnya:** hasil Tulis 52 px di web dan 40 px di ponsel, minimal dua kali teks Latin. Hasil baru "mengendap" (pudar naik 200 ms, tidak ada saat `prefers-reduced-motion`). Keadaan kosong menuliskan nama contoh dari kiri ke kanan.
+- **Kamera:** setiap baris terbaca ditempel sebagai stiker lontar kecil yang buram penuh (isi daun, garis tinta, bayangan soga, dua lubang tali) agar terbaca di atas foto apa pun; "perlu cek" memakai garis putus-putus.
+- **Judul** memakai satu kata kunci bergaris stabilo kunyit ("Tulis namamu, lihat *aksaranya*."). Eyebrow diawali belah ketupat kunyit, pusat logo kawung.
 - **Status** ditulis sebagai kata di tempatnya. Tag di daftar bersudut 4 px tanpa titik. Tidak ada `rounded-full` selain tombol ikon bulat.
-- **Ikon** dari Lucide. Tidak ada emoji, gradien, atau ilustrasi stok.
+- **Ikon** dari Lucide. Doodle digambar sendiri dalam SVG. Tidak ada emoji, gradien, atau ilustrasi stok.
 - **Daftar panjang** dipaginasi 5 baris. Panel yang berdampingan, misalnya Latin dan aksara, sama tinggi dan sejajar.
