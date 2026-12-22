@@ -1,0 +1,19 @@
+[package]
+name = "nawala-cli"
+description = "Command-line transliteration for Nusantara scripts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "nawala"
+path = "src/main.rs"
+
+[dependencies]
+nawala-core.workspace = true
+
+[lints]
+workspace = true
