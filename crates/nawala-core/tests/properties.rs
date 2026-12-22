@@ -1,26 +1,37 @@
 //! Property tests: no input panics, and unambiguous words survive a round trip.
 
-use nawala_core::{Confidence, EVowel, Options, Script, Spacing, read, transliterate};
+use nawala_core::{Confidence, EVowel, Options, Script, Spacing, check, fix_all, read, transliterate};
 use proptest::prelude::*;
 
-const ONSETS: &[&str] = &[
+const JAWA_ONSETS: &[&str] = &[
     "k", "t", "p", "s", "m", "n", "b", "d", "g", "j", "l", "w", "c", "r", "y", "ng", "ny", "dh", "th", "kr",
     "pr", "tr", "gy", "by",
 ];
-const VOWELS: &[&str] = &["a", "i", "u", "o", "é", "ê"];
+const JAWA_VOWELS: &[&str] = &["a", "i", "u", "o", "\u{e9}", "\u{ea}"];
+/// Sundanese has no dha or tha, but has l as a medial (panyiku).
+const SUNDA_ONSETS: &[&str] = &[
+    "k", "t", "p", "s", "m", "n", "b", "d", "g", "j", "l", "w", "c", "r", "y", "ng", "ny", "kr", "pr", "tr",
+    "gy", "by", "pl", "kl",
+];
+const SUNDA_VOWELS: &[&str] = &["a", "i", "u", "o", "\u{e9}", "e", "eu"];
+/// Balinese has no dha or tha; r and y after a consonant are gantungan.
+const BALI_ONSETS: &[&str] = &[
+    "k", "t", "p", "s", "m", "n", "b", "d", "g", "j", "l", "w", "c", "r", "y", "ng", "ny", "kr", "pr", "tr",
+    "gy", "by",
+];
 const CODAS: &[&str] = &["", "k", "t", "p", "s", "m", "n", "r", "h", "ng"];
 
 /// A word built from onset-vowel-coda syllables. Every syllable after the
 /// first has an onset, and the first never starts with h, so the word has
 /// one spelling and one reading.
-fn word() -> impl Strategy<Value = String> {
+fn word(onsets: &'static [&'static str], vowels: &'static [&'static str]) -> impl Strategy<Value = String> {
     let syllable = (
-        prop::sample::select(ONSETS),
-        prop::sample::select(VOWELS),
+        prop::sample::select(onsets),
+        prop::sample::select(vowels),
         prop::sample::select(CODAS),
     );
     (
-        prop::option::of(prop::sample::select(VOWELS)),
+        prop::option::of(prop::sample::select(vowels)),
         prop::collection::vec(syllable, 1..5),
     )
         .prop_map(|(lead, syllables)| {
@@ -34,6 +45,19 @@ fn word() -> impl Strategy<Value = String> {
         })
 }
 
+fn round_trip(latin: &str, script: Script) -> Result<(), TestCaseError> {
+    let options = Options {
+        script,
+        spacing: Spacing::Keep,
+        ..Options::default()
+    };
+    let aksara = transliterate(latin, &options);
+    prop_assert_eq!(aksara.confidence, Confidence::Pasti);
+    let back = read(&aksara.text, script).text;
+    prop_assert_eq!(back, latin.replace('\u{ea}', "e"));
+    Ok(())
+}
+
 proptest! {
     #[test]
     fn never_panics_and_segments_stay_in_bounds(input in "\\PC{0,40}") {
@@ -44,18 +68,40 @@ proptest! {
             prop_assert!(input.is_char_boundary(s.latin.start) && input.is_char_boundary(s.latin.end));
             prop_assert!(t.text.is_char_boundary(s.aksara.start) && t.text.is_char_boundary(s.aksara.end));
         }
-        let r = read(&input, Script::Jawa);
-        prop_assert!(r.segments.iter().all(|s| s.aksara.end <= input.len()));
+        for script in Script::ALL {
+            let options = Options { script, ..Options::default() };
+            let t = transliterate(&input, &options);
+            prop_assert!(t.segments.iter().all(|s| s.aksara.end <= t.text.len()));
+            let r = read(&input, script);
+            prop_assert!(r.segments.iter().all(|s| s.aksara.end <= input.len()));
+        }
     }
 
     #[test]
-    fn unambiguous_words_round_trip(words in prop::collection::vec(word(), 1..4)) {
-        let latin = words.join(" ");
-        let options = Options { spacing: Spacing::Keep, ..Options::default() };
-        let aksara = transliterate(&latin, &options);
-        prop_assert_eq!(aksara.confidence, Confidence::Pasti);
-        let back = read(&aksara.text, Script::Jawa).text;
-        prop_assert_eq!(back, latin.replace('ê', "e"));
+    fn checker_never_panics_and_safe_fixes_settle(
+        jawa in "[\u{A980}-\u{A9DF} \u{200B}]{0,24}",
+        sunda in "[\u{1B80}-\u{1BBF}\u{1CC0}-\u{1CC7}| ]{0,24}",
+        bali in "[\u{1B00}-\u{1B7F} \u{200B}]{0,24}",
+    ) {
+        for (script, input) in [(Script::Jawa, jawa), (Script::Sunda, sunda), (Script::Bali, bali)] {
+            for f in check(&input, script) {
+                prop_assert!(input.is_char_boundary(f.range.start) && input.is_char_boundary(f.range.end));
+            }
+            let fixed = fix_all(&input, script);
+            let left: Vec<String> = check(&fixed, script).into_iter().filter(|f| f.safe).map(|f| f.code).collect();
+            prop_assert!(left.is_empty(), "{:?} left after fixing {:?}", left, input);
+        }
+    }
+
+    #[test]
+    fn unambiguous_words_round_trip(
+        jawa in prop::collection::vec(word(JAWA_ONSETS, JAWA_VOWELS), 1..4),
+        sunda in prop::collection::vec(word(SUNDA_ONSETS, SUNDA_VOWELS), 1..4),
+        bali in prop::collection::vec(word(BALI_ONSETS, JAWA_VOWELS), 1..4),
+    ) {
+        round_trip(&jawa.join(" "), Script::Jawa)?;
+        round_trip(&sunda.join(" "), Script::Sunda)?;
+        round_trip(&bali.join(" "), Script::Bali)?;
     }
 }
 
@@ -89,4 +135,56 @@ fn segments_map_each_syllable_to_its_latin() {
 fn the_guideline_is_named_in_every_result() {
     let t = transliterate("jawa", &Options::default());
     assert!(t.guideline.contains("1996"));
+}
+
+#[test]
+fn sundanese_e_is_pepet_without_asking() {
+    let sunda = Options {
+        script: Script::Sunda,
+        ..Options::default()
+    };
+    let t = transliterate("Bekasi", &sunda);
+    assert_eq!(t.confidence, Confidence::Pasti);
+    assert_eq!(t.choices, Vec::new());
+    assert!(t.text.contains('\u{1BA8}'));
+}
+
+#[test]
+fn each_script_names_its_guideline() {
+    let guidelines: Vec<String> = Script::ALL
+        .into_iter()
+        .map(|script| {
+            transliterate(
+                "aksara",
+                &Options {
+                    script,
+                    ..Options::default()
+                },
+            )
+            .guideline
+        })
+        .collect();
+    assert!(guidelines[0].contains("Aksara Jawa"));
+    assert!(guidelines[1].contains("Aksara Sunda Baku (1997)"));
+    assert!(guidelines[2].contains("Aksara Bali (1996)"));
+}
+
+#[test]
+fn reading_accepts_the_decomposed_balinese_o() {
+    // ta + taling + tedung, the pre-NFC spelling of "to"
+    assert_eq!(read("\u{1B22}\u{1B3E}\u{1B35}", Script::Bali).text, "to");
+    assert_eq!(read("\u{1B22}\u{1B40}", Script::Bali).text, "to");
+}
+
+#[test]
+fn a_sundanese_bar_is_only_dropped_around_digits() {
+    assert_eq!(read("|\u{1BB1}\u{1BB9}|", Script::Sunda).text, "19");
+    assert_eq!(read("\u{1B8A} | \u{1B92}", Script::Sunda).text, "ka | ta");
+}
+
+#[test]
+fn sundanese_aksara_swara_read_as_vowels() {
+    // ieu: swara i + swara eu; éta: swara é + ta
+    assert_eq!(read("\u{1B84}\u{1B89}", Script::Sunda).text, "ieu");
+    assert_eq!(read("\u{1B86}\u{1B92}", Script::Sunda).text, "éta");
 }

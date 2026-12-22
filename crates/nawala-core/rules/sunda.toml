@@ -1,0 +1,110 @@
+# Aksara Sunda, following Aksara Sunda Baku (1997).
+# Unicode blocks: Sundanese U+1B80-U+1BBF, Sundanese Supplement U+1CC0-U+1CC7.
+# Every mark is written as a \u escape so reviewers see the exact code point;
+# each one was checked against its Unicode character name.
+#
+# Baku has no stacked pasangan: a consonant cluster is written with a visible
+# pamaeh, and a vowel with no consonant uses its own letter (aksara swara)
+# instead of a ha carrier.
+
+[script]
+id = "sunda"
+name = "Aksara Sunda"
+guideline = "Aksara Sunda Baku (1997)"
+virama = "\u1BAA"        # SUNDANESE SIGN PAMAAEH (pamaeh), always visible
+vowel_carrier = ""       # none: aksara swara below
+plain_e = "pepet"        # Sundanese spelling: e is pepet, é is panaelaeng
+
+[consonants]             # aksara ngalagena
+k = "\u1B8A"
+g = "\u1B8C"
+ng = "\u1B8D"
+c = "\u1B8E"
+j = "\u1B8F"
+z = "\u1B90"
+ny = "\u1B91"
+t = "\u1B92"
+d = "\u1B93"
+n = "\u1B94"
+p = "\u1B95"
+f = "\u1B96"
+v = "\u1B97"
+b = "\u1B98"
+m = "\u1B99"
+y = "\u1B9A"
+r = "\u1B9B"
+l = "\u1B9C"
+w = "\u1B9D"
+s = "\u1B9E"
+h = "\u1BA0"
+kh = "\u1BAE"
+sy = "\u1BAF"
+
+# Javanese-style digraphs have no Sundanese letter of their own.
+[aliases]
+dh = "d"
+th = "t"
+gh = "g"
+
+[vowels]                 # rarangkén vokal
+i = "\u1BA4"             # panghulu
+u = "\u1BA5"             # panyuku
+e_pepet = "\u1BA8"       # pamepet
+e_taling = "\u1BA6"      # panaelaeng, drawn left of the letter
+o = "\u1BA7"             # panolong
+eu = "\u1BA9"            # paneuleung
+
+[medials]                # rarangkén sisipan
+r = "\u1BA2"             # panyakra
+y = "\u1BA1"             # pamingkal
+l = "\u1BA3"             # panyiku
+
+[finals]
+ng = "\u1B80"            # panyecek
+r = "\u1B81"             # panglayar
+h = "\u1B82"             # pangwisad
+
+[independent_vowels]     # aksara swara
+a = "\u1B83"
+i = "\u1B84"
+u = "\u1B85"
+"é" = "\u1B86"
+o = "\u1B87"
+e = "\u1B88"
+eu = "\u1B89"
+
+[numerals]
+digits = ["\u1BB0", "\u1BB1", "\u1BB2", "\u1BB3", "\u1BB4", "\u1BB5", "\u1BB6", "\u1BB7", "\u1BB8", "\u1BB9"]
+wrap = "|"               # Baku encloses numbers in vertical bars
+
+# Sundanese text keeps the Latin comma and full stop.
+[punctuation]
+
+[names]
+virama = "pamaéh"
+medial = "rarangkén sisipan"
+vowel = "rarangkén vokal"
+final_sign = "rarangkén panyigeg"
+wrap = "garis tegak (|)"
+cluster = "gugus konsonan"
+
+[sign_names]
+"\u1BA1" = "pamingkal"
+"\u1BA2" = "panyakra"
+"\u1BA3" = "panyiku"
+"\u1BA4" = "panghulu"
+"\u1BA5" = "panyuku"
+"\u1BA6" = "panaéléng"
+"\u1BA7" = "panolong"
+"\u1BA8" = "pamepet"
+"\u1BA9" = "paneuleung"
+"\u1BAA" = "pamaéh"
+"\u1B80" = "panyecek"
+"\u1B81" = "panglayar"
+"\u1B82" = "pangwisad"
+
+[check]
+stacking = false         # pamaeh stays visible, nothing stacks
+letters = ["1B83-1BA0", "1BAE-1BAF", "1BBA-1BBF"]
+prebase = "\u1BA6"       # panaelaeng
+foreign_virama = "\u1BAB" # SUNDANESE SIGN VIRAMA, for stacked clusters outside Baku

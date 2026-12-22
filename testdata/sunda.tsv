@@ -1,0 +1,40 @@
+# Gold set for Latin -> aksara Sunda, written by hand from Aksara Sunda Baku (1997).
+# Columns: latin, expected aksara as sign names, round trip (y when reading
+# the aksara back gives the same Latin). Spacing is continuous.
+# Names: ka..ha are letters, swara-x the aksara swara for vowel x, | the
+# number bar, d0..d9 digits; the rest are rarangkén.
+Bandung	ba na pamaeh da panyuku panyecek	y
+Sunda	sa panyuku na pamaeh da	y
+aksara	swara-a ka pamaeh sa ra	y
+basa	ba sa	y
+cai	ca swara-i	y
+leuweung	la paneuleung wa paneuleung panyecek	y
+imah	swara-i ma pangwisad	y
+Garut	ga ra panyuku ta pamaeh	y
+Bogor	ba panolong ga panolong panglayar	y
+Ciamis	ca panghulu swara-a ma panghulu sa pamaeh	y
+Cianjur	ca panghulu swara-a na pamaeh ja panyuku panglayar	y
+Tasikmalaya	ta sa panghulu ka pamaeh ma la ya	y
+Sumedang	sa panyuku ma pamepet da panyecek	y
+kuring	ka panyuku ra panghulu panyecek	y
+abdi	swara-a ba pamaeh da panghulu	y
+hatur nuhun	ha ta panyuku panglayar na panyuku ha panyuku na pamaeh	n
+geulis	ga paneuleung la panghulu sa pamaeh	y
+dahar	da ha panglayar	y
+sangu	sa nga panyuku	y
+Priangan	pa panyakra panghulu swara-a nga na pamaeh	y
+plastik	pa panyiku sa pamaeh ta panghulu ka pamaeh	y
+Sukabumi	sa panyuku ka ba panyuku ma panghulu	y
+Bekasi	ba pamepet ka sa panghulu	y
+Kuningan	ka panyuku na panghulu nga na pamaeh	y
+Majaléngka	ma ja la panaelaeng panyecek ka	y
+Indramayu	swara-i na pamaeh da panyakra ma ya panyuku	y
+2026	| d2 d0 d2 d6 |	y
+heureuy	ha paneuleung ra paneuleung ya pamaeh	y
+éta	swara-é ta	y
+ieu	swara-i swara-eu	y
+Pangandaran	pa nga na pamaeh da ra na pamaeh	y
+Cirebon	ca panghulu ra pamepet ba panolong na pamaeh	y
+kopi	ka panolong pa panghulu	y
+hujan	ha panyuku ja na pamaeh	y
+Kuningan, Garut.	ka panyuku na panghulu nga na pamaeh , ga ra panyuku ta pamaeh .	n

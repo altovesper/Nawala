@@ -1,0 +1,14 @@
+---
+source: crates/nawala-render/tests/snapshots.rs
+expression: svg
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900mm" height="250mm" viewBox="0 0 900 250" role="img" aria-label="Papan jalan: Gang &lt;Mawar&gt; &amp; &quot;Melati&quot;" data-jenis="jalan">
+<title>Gang &lt;Mawar&gt; &amp; &quot;Melati&quot;</title>
+<rect width="900" height="250" fill="#FFFDF8"/>
+<rect x="12" y="12" width="876" height="226" fill="none" stroke="#D9D1C0" stroke-width="1"/>
+<g fill="#1E2433" text-anchor="middle">
+<text x="450" y="94.4" font-family="'Noto Sans Javanese', sans-serif" font-size="64" xml:lang="jv-Java">ꦗ &amp; ꦩ</text>
+<text x="450" y="208.6" font-family="'Hanken Grotesk', sans-serif" font-size="40" font-weight="600" xml:lang="id">Gang &lt;Mawar&gt; &amp; &quot;Melati&quot;</text>
+</g>
+</svg>

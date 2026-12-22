@@ -23,6 +23,8 @@ pub(crate) enum Vowel {
     U,
     E(EMark),
     O,
+    /// Sundanese `eu`, only when the script has a sign for it.
+    Eu,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -81,13 +83,20 @@ fn accent(chars: &[(usize, char)], k: usize, vowel: Vowel) -> (Vowel, usize) {
     }
 }
 
-pub(crate) fn tokenize(input: &str) -> Vec<Tok> {
+/// Splits Latin text into letters, digits and the rest. With `eu`, the pair
+/// `eu` is one vowel (Sundanese) instead of `e` followed by `u`.
+pub(crate) fn tokenize(input: &str, eu: bool) -> Vec<Tok> {
     let chars: Vec<(usize, char)> = input.char_indices().map(|(i, c)| (i, lower(c))).collect();
     let end_of = |k: usize| chars.get(k).map_or(input.len(), |&(i, _)| i);
     let mut toks = Vec::new();
     let mut k = 0;
     while k < chars.len() {
         let (start, c) = chars[k];
+        if eu && c == 'e' && chars.get(k + 1).is_some_and(|&(_, n)| n == 'u') {
+            toks.push(tok(Kind::Vowel(Vowel::Eu), start, end_of(k + 2)));
+            k += 2;
+            continue;
+        }
         if let Some(vowel) = vowel_of(c) {
             let (vowel, next) = accent(&chars, k, vowel);
             toks.push(tok(Kind::Vowel(vowel), start, end_of(next)));
@@ -148,7 +157,7 @@ mod tests {
     use super::*;
 
     fn units(s: &str) -> Vec<Kind> {
-        tokenize(s).into_iter().map(|t| t.kind).collect()
+        tokenize(s, false).into_iter().map(|t| t.kind).collect()
     }
 
     #[test]
@@ -170,6 +179,15 @@ mod tests {
         assert_eq!(units("e\u{0301}"), vec![Kind::Vowel(Vowel::E(EMark::Taling))]);
         assert_eq!(units("ê")[0], Kind::Vowel(Vowel::E(EMark::Pepet)));
         assert_eq!(units("e")[0], Kind::Vowel(Vowel::E(EMark::Plain)));
+    }
+
+    #[test]
+    fn eu_is_one_vowel_only_when_asked() {
+        assert_eq!(tokenize("geulis", true)[1].kind, Kind::Vowel(Vowel::Eu));
+        assert_eq!(
+            tokenize("geulis", false)[1].kind,
+            Kind::Vowel(Vowel::E(EMark::Plain))
+        );
     }
 
     #[test]
