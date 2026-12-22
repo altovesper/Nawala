@@ -1,8 +1,7 @@
 // ---------------------------------------------------------------------------
 // The scripts the playground knows about. A script is enabled when the WASM
-// engine lists it in `scripts()`; until then it shows as "menyusul" with the
-// note below. Adding Sunda or Bali to the core needs no change here beyond
-// checking the sample text.
+// engine lists it in `scripts()` (from `Script::ALL` in the core); one that
+// is listed here but not there shows as "menyusul" with the note below.
 // ---------------------------------------------------------------------------
 
 export interface ScriptInfo {
@@ -15,17 +14,19 @@ export interface ScriptInfo {
   font: string;
   /** Latin sample shown in the empty state. */
   sample: string;
+  /** BCP 47 tag for the aksara text. */
+  lang: string;
 }
 
 export const SCRIPTS: ScriptInfo[] = [
-  { id: 'jawa', name: 'Jawa', label: 'Aksara Jawa', font: "'Noto Sans Javanese', 'Hanken Grotesk', sans-serif", sample: 'Toko Roti Sari' },
-  { id: 'sunda', name: 'Sunda', label: 'Aksara Sunda', font: "'Noto Sans Sundanese', 'Hanken Grotesk', sans-serif", sample: 'Warung Sunda Asri' },
-  { id: 'bali', name: 'Bali', label: 'Aksara Bali', font: "'Noto Sans Balinese', 'Hanken Grotesk', sans-serif", sample: 'Laundry Sari Bersih' },
+  { id: 'jawa', name: 'Jawa', label: 'Aksara Jawa', font: "'Noto Sans Javanese', 'Hanken Grotesk', sans-serif", sample: 'Toko Roti Sari', lang: 'jv-Java' },
+  { id: 'sunda', name: 'Sunda', label: 'Aksara Sunda', font: "'Noto Sans Sundanese', 'Hanken Grotesk', sans-serif", sample: 'Warung Sunda Asri', lang: 'su-Sund' },
+  { id: 'bali', name: 'Bali', label: 'Aksara Bali', font: "'Noto Sans Balinese', 'Hanken Grotesk', sans-serif", sample: 'Laundry Sari Bersih', lang: 'ban-Bali' },
 ];
 
-export const PENDING_NOTE = 'Sunda dan Bali menyusul. Aturannya sedang ditambahkan ke inti; hasilnya belum ditampilkan agar tidak ada keluaran tebakan.';
+export const PENDING_NOTE = 'Aksara yang bertanda menyusul belum ada di inti; hasilnya tidak ditampilkan agar tidak ada keluaran tebakan.';
 
-let available: string[] = ['jawa'];
+let available: string[] = ['jawa', 'sunda', 'bali'];
 
 export function setAvailable(ids: string[]): void {
   available = ids;

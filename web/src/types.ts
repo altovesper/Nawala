@@ -36,11 +36,11 @@ export interface TransliterateOptions {
   eChoices: { at: number; vowel: EVowel }[];
 }
 
-/** One checker finding, matching the core's planned `Finding`. */
+/** One checker finding. `safe` fixes never change what the text says. */
 export interface Finding {
   code: string;
   range: Span;
   message: string;
-  fix: string | null;
+  fix: { range: Span; replacement: string } | null;
   safe: boolean;
 }

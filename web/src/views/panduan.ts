@@ -51,7 +51,7 @@ export function panduanView(): { el: HTMLElement } {
               h(
                 'tbody',
                 {},
-                h('tr', {}, h('td', {}, 'Playground web'), h('td', {}, 'Pemilik usaha, guru, siswa, di meja atau laptop'), h('td', {}, 'Tulis, Baca, dan Periksa satu nama atau kalimat, lalu salin aksaranya.')),
+                h('tr', {}, h('td', {}, 'Playground web'), h('td', {}, 'Pemilik usaha, guru, siswa, penyuluh bahasa, di meja atau laptop'), h('td', {}, 'Tulis, Baca, dan Periksa nama atau kalimat dalam aksara Jawa, Sunda, atau Bali, lalu salin aksaranya.')),
                 h('tr', {}, h('td', {}, 'Kamera di ponsel'), h('td', {}, 'Petugas lapangan, pemilik usaha di depan tokonya'), h('td', {}, 'Melihat aksara langsung di atas papan Latin, lalu membuka satu baris di Tulis. Bisa dipasang sebagai aplikasi dari browser.')),
                 h('tr', {}, h('td', {}, 'CLI'), h('td', {}, 'Percetakan papan nama, pengembang'), h('td', {}, 'Mengubah daftar nama sekaligus dari berkas, misalnya ', h('code', { class: 'mono', style: 'font-size:13.5px;color:var(--ink)' }, 'nawala tulis "Pura Desa"'), '.')),
               ),
@@ -67,6 +67,7 @@ export function panduanView(): { el: HTMLElement } {
             h('li', {}, 'Ia mengetuk baris itu. Tulis terbuka dengan teksnya; kata “Bersih” ditandai perlu cek karena bunyi e-nya bisa pepet atau taling.'),
             h('li', {}, 'Ia memilih pepet, statusnya berubah menjadi pasti, lalu menyalin aksaranya ke berkas desain papan.'),
             h('li', {}, 'Siang, pesanan 40 papan dari kantor kecamatan ia jalankan sekaligus lewat CLI, lalu beberapa hasilnya ia baca ulang dengan Baca sebelum dicetak.'),
+            h('li', {}, 'Sore, Bu Rini, guru bahasa Jawa, menempel tugas menulis siswanya ke Periksa. Taling yang diketik sebelum hurufnya ditandai JW-ORD-02, disorot di teks, dan diperbaiki sekaligus dengan Terapkan semua perbaikan aman.'),
           ),
         ),
         section(
@@ -91,8 +92,6 @@ export function panduanView(): { el: HTMLElement } {
           h(
             'ul',
             { class: 'later-list' },
-            h('li', {}, h('strong', {}, 'Aksara Sunda dan Bali.'), ' Aturannya sedang ditambahkan ke inti. Sampai siap, pilihannya terlihat tetapi tidak aktif, agar tidak ada hasil tebakan.'),
-            h('li', {}, h('strong', {}, 'Periksa.'), ' Pemeriksa tata tulis dengan kode aturan dan perbaikan aman menyusul setelah Tulis dan Baca.'),
             h('li', {}, h('strong', {}, 'Membaca aksara lewat kamera.'), ' Kamera saat ini hanya membaca tulisan Latin. Model OCR aksara dengan lisensi terbuka belum ada.'),
             h('li', {}, h('strong', {}, 'Aplikasi Papan.'), ' Unggah daftar nama, tinjauan penyuluh, dan ekspor lembar cetak belum dibuat.'),
             h('li', {}, h('strong', {}, 'Kata serapan dan murda.'), ' Nama asing seperti “laundry” belum ditandai, dan huruf murda untuk nama belum dipilih otomatis.'),

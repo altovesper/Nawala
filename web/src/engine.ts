@@ -61,18 +61,18 @@ export function read(input: string, script: string): Promise<Reading> {
   return call<Reading>({ op: 'read', input, script });
 }
 
-// ---------------------------------------------------------------------------
-// Checker (Periksa). The core is gaining `check(input, script)` and
-// `apply_safe_fixes`; once the bindings expose them, set CHECKER_AVAILABLE
-// to true and route these two through the worker like `read` above.
-// ---------------------------------------------------------------------------
-
-export const CHECKER_AVAILABLE = false;
+// Checker (Periksa). Ranges in findings are UTF-16 offsets into `input`.
 
 export function check(input: string, script: string): Promise<Finding[]> {
-  return Promise.reject(new Error(`checker not available yet (${script}, ${input.length} chars)`));
+  return call<Finding[]>({ op: 'check', input, script });
 }
 
-export function applySafeFixes(input: string, script: string): Promise<string> {
-  return Promise.reject(new Error(`checker not available yet (${script}, ${input.length} chars)`));
+/** Applies the safe fix of finding `index` from `check(input, script)`. */
+export function fixOne(input: string, script: string, index: number): Promise<string> {
+  return call<string>({ op: 'fixOne', input, script, index });
+}
+
+/** Applies every safe fix until none is left. */
+export function fixAll(input: string, script: string): Promise<string> {
+  return call<string>({ op: 'fixAll', input, script });
 }

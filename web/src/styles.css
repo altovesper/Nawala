@@ -772,28 +772,57 @@ kbd {
 
 /* ---------- Periksa ---------- */
 
-.plan {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 0;
-  width: 100%;
+.mirror .finding {
+  background: #f6e4df;
+  text-decoration: underline wavy var(--salah);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 8px;
 }
 
-.plan li {
-  display: grid;
-  grid-template-columns: 92px 1fr;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line-soft);
-  font-size: 14.5px;
-  color: var(--ink-2);
+.mirror .finding.is-active {
+  background: #eed0c8;
 }
 
-.plan code {
-  font: 500 12.5px/1.6 var(--mono);
+.findings td {
+  height: auto;
+  padding-top: 14px;
+  padding-bottom: 14px;
+  vertical-align: top;
+}
+
+.finding-row {
+  height: 92px;
+}
+
+.finding-code {
+  width: 118px;
+  white-space: nowrap;
+}
+
+.finding-code code {
+  font: 500 13px/1.6 var(--mono);
+  color: var(--salah);
+}
+
+.finding-message {
+  font-size: 15px;
   color: var(--ink);
+}
+
+.finding-note {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.finding-aksara {
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.finding-action {
+  width: 1%;
+  text-align: right;
 }
 
 /* ---------- Kamera ---------- */
@@ -1212,6 +1241,36 @@ kbd {
 
   .footer {
     display: none;
+  }
+
+  .guide-body .panel .table thead {
+    display: none;
+  }
+
+  .guide-body .panel .table td {
+    display: block;
+    padding: 4px 16px;
+  }
+
+  .guide-body .panel .table td:first-child {
+    padding-top: 14px;
+  }
+
+  .guide-body .panel .table td:last-child {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .guide-body .panel .table tr:last-child td:last-child {
+    border-bottom: 0;
+  }
+
+  .guide-body .panel .table tr td:not(:last-child) {
+    border-bottom: 0;
+  }
+
+  .flow {
+    white-space: pre-wrap;
   }
 
   .tabbar {

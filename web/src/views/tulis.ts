@@ -191,7 +191,7 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
     status.className = `status ${n ? 'status-cek' : 'status-pasti'}`;
     status.textContent = n ? `perlu cek (${fmt(n)} pilihan)` : total ? `pasti (${fmt(total)} dipilih)` : 'pasti';
 
-    const lontar = h('div', { class: 'lontar', lang: 'jv-Java', style: `font-family:${script.font}` });
+    const lontar = h('div', { class: 'lontar', lang: script.lang, style: `font-family:${script.font}` });
     lontar.append(segmentSpans(result.text, result.segments, 'aksara'));
     const echo = h('div', { class: 'echo', 'aria-hidden': 'true' });
     echo.append(segmentSpans(editor.value, result.segments, 'latin', isChoice(result.choices)));
@@ -221,7 +221,13 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
     if (list.length === 0) {
       fill(choicePanel,
         head,
-        h('p', { class: 'panel-body', style: 'color:var(--ink-2)' }, 'Tidak ada e yang perlu dipilih. Semua bunyi sudah jelas dari ejaan, atau sudah ditulis dengan aksen ê dan é.'),
+        h(
+          'p',
+          { class: 'panel-body', style: 'color:var(--ink-2)' },
+          currentScript().id === 'sunda'
+            ? 'Dalam aksara Sunda, e tanpa aksen selalu dibaca pepet, jadi tidak ada yang perlu dipilih. Tulis é untuk bunyi taling.'
+            : 'Tidak ada e yang perlu dipilih. Semua bunyi sudah jelas dari ejaan, atau sudah ditulis dengan aksen ê dan é.',
+        ),
       );
       return;
     }
@@ -267,7 +273,7 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
           c.chosen === 'pepet' ? 'ê seperti pada “emas”' : 'é seperti pada “sate”',
           choices.has(c.latin.start) ? null : h('span', { class: 'status-cek' }, ' · bawaan, belum dipilih'),
         ),
-        h('td', { class: 'word-aksara', lang: 'jv-Java', style: `text-align:right;font-family:${currentScript().font}` }, aksaraFor(result!, w.start, w.end)),
+        h('td', { class: 'word-aksara', lang: currentScript().lang, style: `text-align:right;font-family:${currentScript().font}` }, aksaraFor(result!, w.start, w.end)),
       );
     });
     const table = h(

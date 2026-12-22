@@ -237,7 +237,7 @@ export function kameraView(open: (text: string) => void): { el: HTMLElement; ent
               h(
                 'td',
                 {},
-                h('span', { class: 'line-aksara', lang: 'jv-Java', style: `font-family:${font}` }, l.aksara?.text ?? ''),
+                h('span', { class: 'line-aksara', lang: currentScript().lang, style: `font-family:${font}` }, l.aksara?.text ?? ''),
                 h(
                   'span',
                   { class: 'line-latin' },
