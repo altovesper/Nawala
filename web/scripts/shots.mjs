@@ -114,14 +114,14 @@ await settle();
 await shot('web-tulis.png');
 
 await page.goto(`${base}#baca`);
-await page.locator('#view-baca button', { hasText: 'Pakai contoh' }).click();
-await waitFor('#view-baca .echo .seg');
-await hoverAtTop('#view-baca .echo .seg', 1);
+await page.locator('#view-baca button', { hasText: 'Tempel contoh' }).click();
+await waitFor('#view-baca .reading .seg');
+await hoverAtTop('#view-baca .reading .seg', 1);
 await settle();
 await shot('web-baca.png');
 
 await page.goto(`${base}#periksa`);
-await page.locator('#view-periksa button', { hasText: 'Pakai contoh' }).click();
+await page.locator('#view-periksa button', { hasText: 'Tempel contoh' }).click();
 await waitFor('#view-periksa .finding-row');
 await hoverAtTop('#view-periksa .finding-row', 0);
 await settle();

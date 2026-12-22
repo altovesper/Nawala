@@ -22,9 +22,9 @@ export function panduanView(): { el: HTMLElement } {
       h(
         'div',
         {},
-        h('span', { class: 'eyebrow' }, 'Panduan'),
-        h('h1', {}, 'Cara memakai Nawala.'),
-        h('p', { class: 'lede' }, 'Nawala adalah proyek SCRIPTA Team. Nama usaha dan orang di halaman ini karangan; pedoman yang dirujuk adalah pedoman resmi.'),
+        h('span', { class: 'eyebrow' }, 'Panduan · mulai dari sini'),
+        h('h1', {}, 'Kenalan dulu dengan ', h('em', {}, 'Nawala'), '.'),
+        h('p', { class: 'lede' }, 'Proyek SCRIPTA Team. Untuk apa Nawala dibuat, siapa memakai bagian yang mana, dan apa yang belum ada. Nama usaha dan orang di sini karangan; pedoman yang dirujuk pedoman resmi.'),
       ),
     ),
     h(
@@ -53,7 +53,7 @@ export function panduanView(): { el: HTMLElement } {
                 {},
                 h('tr', {}, h('td', {}, 'Playground web'), h('td', {}, 'Pemilik usaha, guru, siswa, penyuluh bahasa, di meja atau laptop'), h('td', {}, 'Tulis, Baca, dan Periksa nama atau kalimat dalam aksara Jawa, Sunda, atau Bali, lalu salin aksaranya.')),
                 h('tr', {}, h('td', {}, 'Kamera di ponsel'), h('td', {}, 'Petugas lapangan, pemilik usaha di depan tokonya'), h('td', {}, 'Melihat aksara langsung di atas papan Latin, lalu membuka satu baris di Tulis. Bisa dipasang sebagai aplikasi dari browser.')),
-                h('tr', {}, h('td', {}, 'CLI'), h('td', {}, 'Percetakan papan nama, pengembang'), h('td', {}, 'Mengubah daftar nama sekaligus dari berkas, misalnya ', h('code', { class: 'mono', style: 'font-size:13.5px;color:var(--ink)' }, 'nawala tulis "Pura Desa"'), '.')),
+                h('tr', {}, h('td', {}, 'CLI'), h('td', {}, 'Percetakan papan nama, pengembang'), h('td', {}, 'Mengubah daftar nama sekaligus dari berkas, misalnya ', h('code', {}, 'nawala tulis "Pura Desa"'), '.')),
               ),
             ),
           ),
