@@ -1,0 +1,82 @@
+# Aksara Jawa, following Pedoman Penulisan Aksara Jawa (1996).
+# Every mark is written as a \u escape so reviewers see the exact code point.
+
+[script]
+id = "jawa"
+name = "Aksara Jawa"
+guideline = "Pedoman Penulisan Aksara Jawa (1996)"
+virama = "\uA9C0"        # pangkon; pangkon + consonant renders as pasangan (UTN #47)
+nukta = "\uA9B3"         # cecak telu, marks aksara rekan
+vowel_carrier = "h"      # a syllable without a consonant is carried by ha
+
+[consonants]
+h = "\uA9B2"
+n = "\uA9A4"
+c = "\uA995"
+r = "\uA9AB"
+k = "\uA98F"
+d = "\uA9A2"
+t = "\uA9A0"
+s = "\uA9B1"
+w = "\uA9AE"
+l = "\uA9AD"
+p = "\uA9A5"
+dh = "\uA99D"
+j = "\uA997"
+y = "\uA9AA"
+ny = "\uA99A"
+m = "\uA9A9"
+g = "\uA992"
+b = "\uA9A7"
+th = "\uA99B"
+ng = "\uA994"
+
+# Aksara rekan: a base letter plus cecak telu. The first entry for a base
+# is the spelling used when reading back.
+[[rekan]]
+latin = "f"
+base = "p"
+[[rekan]]
+latin = "v"
+base = "p"
+[[rekan]]
+latin = "z"
+base = "j"
+[[rekan]]
+latin = "kh"
+base = "k"
+[[rekan]]
+latin = "gh"
+base = "g"
+[[rekan]]
+latin = "sy"
+base = "s"
+
+[vowels]
+i = "\uA9B6"             # wulu
+u = "\uA9B8"             # suku
+e_pepet = "\uA9BC"       # pepet
+e_taling = "\uA9BA"      # taling
+o = "\uA9BA\uA9B4"       # taling + tarung, stored after the consonant
+
+[medials]
+r = "\uA9BF"             # cakra
+y = "\uA9BE"             # pengkal
+r_pepet = "\uA9BD"       # keret: cakra and pepet in one sign
+
+[finals]                 # sandhangan panyigeg
+ng = "\uA981"            # cecak
+r = "\uA982"             # layar
+h = "\uA983"             # wignyan
+
+[independent]
+r_pepet = "\uA989"       # pa cerek for a lone "rê"
+l_pepet = "\uA98A"       # nga lelet for a lone "lê"
+
+[numerals]
+digits = ["\uA9D0", "\uA9D1", "\uA9D2", "\uA9D3", "\uA9D4", "\uA9D5", "\uA9D6", "\uA9D7", "\uA9D8", "\uA9D9"]
+wrap = "\uA9C7"          # pada pangkat on both sides of a number
+
+[punctuation]
+"," = "\uA9C8"           # pada lingsa
+"." = "\uA9C9"           # pada lungsi

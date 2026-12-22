@@ -1,0 +1,298 @@
+//! Latin to aksara.
+
+use std::ops::Range;
+
+use crate::latin::{EMark, Kind, Tok, Vowel, tokenize};
+use crate::rules::{Rules, for_script};
+use crate::{Choice, ChoiceKind, Confidence, EVowel, Options, Segment, Spacing, Transliteration};
+
+/// One syllable as indices into the word's tokens.
+#[derive(Debug, Default)]
+struct Syllable {
+    onset: Vec<usize>,
+    vowel: Option<usize>,
+    coda: Vec<usize>,
+}
+
+fn unit(tok: &Tok) -> &'static str {
+    match tok.kind {
+        Kind::Cons(u) => u,
+        _ => "",
+    }
+}
+
+fn is_medial(u: &str) -> bool {
+    matches!(u, "r" | "y")
+}
+
+fn takes_medial(u: &str) -> bool {
+    !matches!(u, "r" | "y" | "w" | "h")
+}
+
+/// Splits one word into syllables by maximal onset, keeping a trailing
+/// r or y as a medial (cakra, pengkal) when the consonant before can carry it.
+fn syllables(word: &[Tok]) -> Vec<Syllable> {
+    let vowels: Vec<usize> = (0..word.len())
+        .filter(|&i| matches!(word[i].kind, Kind::Vowel(_)))
+        .collect();
+    if vowels.is_empty() {
+        return vec![Syllable {
+            coda: (0..word.len()).collect(),
+            ..Syllable::default()
+        }];
+    }
+    let mut out = Vec::with_capacity(vowels.len());
+    let mut onset: Vec<usize> = (0..vowels[0]).collect();
+    for (n, &v) in vowels.iter().enumerate() {
+        let next = vowels.get(n + 1).copied().unwrap_or(word.len());
+        let between: Vec<usize> = (v + 1..next).collect();
+        let mut syl = Syllable {
+            onset: std::mem::take(&mut onset),
+            vowel: Some(v),
+            coda: Vec::new(),
+        };
+        if n + 1 == vowels.len() {
+            syl.coda = between;
+        } else {
+            let len = between.len();
+            let keep = if len >= 2
+                && is_medial(unit(&word[between[len - 1]]))
+                && takes_medial(unit(&word[between[len - 2]]))
+            {
+                2
+            } else {
+                len.min(1)
+            };
+            syl.coda = between[..len - keep].to_vec();
+            onset = between[len - keep..].to_vec();
+        }
+        out.push(syl);
+    }
+    out
+}
+
+struct Writer<'a> {
+    rules: &'a Rules,
+    options: &'a Options,
+    text: String,
+    segments: Vec<Segment>,
+    choices: Vec<Choice>,
+}
+
+impl Writer<'_> {
+    fn letter(&mut self, u: &str) {
+        if let Some(letter) = self.rules.letter(u) {
+            self.text.push_str(&letter);
+        }
+    }
+
+    fn dead(&mut self, u: &str) {
+        self.letter(u);
+        self.text.push_str(&self.rules.script.virama);
+    }
+
+    fn segment(&mut self, latin: Range<usize>, from: usize) {
+        if self.text.len() > from {
+            self.segments.push(Segment {
+                latin,
+                aksara: from..self.text.len(),
+            });
+        }
+    }
+
+    fn resolve_e(&mut self, tok: &Tok, mark: EMark) -> EVowel {
+        match mark {
+            EMark::Pepet => EVowel::Pepet,
+            EMark::Taling => EVowel::Taling,
+            EMark::Plain => {
+                let chosen = self
+                    .options
+                    .e_choices
+                    .iter()
+                    .find(|(at, _)| *at == tok.start)
+                    .map_or(EVowel::Pepet, |&(_, e)| e);
+                self.choices.push(Choice {
+                    latin: tok.start..tok.end,
+                    kind: ChoiceKind::EVowel,
+                    chosen,
+                });
+                chosen
+            }
+        }
+    }
+
+    fn word(&mut self, word: &[Tok]) {
+        let mut previous: Option<Vowel> = None;
+        for syl in syllables(word) {
+            let first = syl.onset.first().or(syl.vowel.as_ref()).or(syl.coda.first());
+            let last = syl.coda.last().or(syl.vowel.as_ref()).or(syl.onset.last());
+            let latin = match (first, last) {
+                (Some(&a), Some(&b)) => word[a].start..word[b].end,
+                _ => continue,
+            };
+            let from = self.text.len();
+            let vowel = syl.vowel.map(|v| match word[v].kind {
+                Kind::Vowel(Vowel::E(mark)) => {
+                    let e = self.resolve_e(&word[v], mark);
+                    (Vowel::E(EMark::Plain), Some(e))
+                }
+                Kind::Vowel(other) => (other, None),
+                _ => (Vowel::A, None),
+            });
+            if let Some((v, e)) = vowel {
+                self.onset(word, &syl.onset, v, e, previous);
+                previous = Some(match (v, e) {
+                    (Vowel::E(_), Some(EVowel::Taling)) => Vowel::E(EMark::Taling),
+                    _ => v,
+                });
+            }
+            for &c in &syl.coda {
+                let u = unit(&word[c]);
+                if let Some(sign) = self.rules.finals.get(u) {
+                    self.text.push_str(sign);
+                } else {
+                    self.dead(u);
+                }
+            }
+            self.segment(latin, from);
+        }
+    }
+
+    /// Writes the onset and the vowel sign of one syllable.
+    fn onset(&mut self, word: &[Tok], onset: &[usize], v: Vowel, e: Option<EVowel>, previous: Option<Vowel>) {
+        let pepet = e == Some(EVowel::Pepet);
+        let units: Vec<&'static str> = onset.iter().map(|&i| unit(&word[i])).collect();
+        let (main, medial) = match units.as_slice() {
+            [rest @ .., before, last] if is_medial(last) && takes_medial(before) => {
+                let mut main = rest.to_vec();
+                main.push(before);
+                (main, Some(*last))
+            }
+            all => (all.to_vec(), None),
+        };
+        let Some((&head, dead)) = main.split_last() else {
+            // No consonant: glide after i/é and u/o inside a word, ha elsewhere.
+            let carrier = match previous {
+                Some(Vowel::I | Vowel::E(EMark::Taling)) => "y",
+                Some(Vowel::U | Vowel::O) => "w",
+                _ => self.rules.script.vowel_carrier.as_str(),
+            };
+            let carrier = carrier.to_owned();
+            self.letter(&carrier);
+            self.vowel_sign(v, e);
+            return;
+        };
+        for u in dead {
+            self.dead(u);
+        }
+        if medial.is_none() && main.len() == 1 && pepet && matches!(head, "r" | "l") {
+            let letter = if head == "r" {
+                &self.rules.independent.r_pepet
+            } else {
+                &self.rules.independent.l_pepet
+            };
+            self.text.push_str(letter);
+            return;
+        }
+        self.letter(head);
+        match medial {
+            Some("r") if pepet => {
+                self.text.push_str(&self.rules.medials.r_pepet);
+                return;
+            }
+            Some(m) => {
+                if let Some(sign) = self.rules.medial(m) {
+                    self.text.push_str(sign);
+                }
+            }
+            None => {}
+        }
+        self.vowel_sign(v, e);
+    }
+
+    fn vowel_sign(&mut self, v: Vowel, e: Option<EVowel>) {
+        let vowels = &self.rules.vowels;
+        let sign = match (v, e) {
+            (Vowel::I, _) => &vowels.i,
+            (Vowel::U, _) => &vowels.u,
+            (Vowel::O, _) => &vowels.o,
+            (Vowel::E(_), Some(EVowel::Taling)) => &vowels.e_taling,
+            (Vowel::E(_), _) => &vowels.e_pepet,
+            (Vowel::A, _) => return,
+        };
+        self.text.push_str(sign);
+    }
+}
+
+pub(crate) fn transliterate(input: &str, options: &Options) -> Transliteration {
+    let rules = for_script(options.script);
+    let toks = tokenize(input);
+    let mut w = Writer {
+        rules,
+        options,
+        text: String::new(),
+        segments: Vec::new(),
+        choices: Vec::new(),
+    };
+    let mut i = 0;
+    while i < toks.len() {
+        let tok = toks[i];
+        match tok.kind {
+            Kind::Cons(_) | Kind::Vowel(_) => {
+                let end = toks[i..]
+                    .iter()
+                    .position(|t| !t.is_letter())
+                    .map_or(toks.len(), |n| i + n);
+                w.word(&toks[i..end]);
+                i = end;
+            }
+            Kind::Digit(_) => {
+                let end = toks[i..]
+                    .iter()
+                    .position(|t| !matches!(t.kind, Kind::Digit(_)))
+                    .map_or(toks.len(), |n| i + n);
+                let from = w.text.len();
+                w.text.push_str(&rules.numerals.wrap);
+                for t in &toks[i..end] {
+                    if let Kind::Digit(d) = t.kind {
+                        w.text.push_str(&rules.numerals.digits[usize::from(d)]);
+                    }
+                }
+                w.text.push_str(&rules.numerals.wrap);
+                w.segment(tok.start..toks[end - 1].end, from);
+                i = end;
+            }
+            Kind::Space => {
+                if options.spacing == Spacing::Keep {
+                    w.text.push(' ');
+                }
+                i += 1;
+            }
+            Kind::Punct(c) => {
+                let from = w.text.len();
+                match rules.punctuation.get(c.encode_utf8(&mut [0; 4])) {
+                    Some(mark) => w.text.push_str(mark),
+                    None => w.text.push(c),
+                }
+                w.segment(tok.start..tok.end, from);
+                i += 1;
+            }
+            Kind::Other(c) => {
+                w.text.push(c);
+                i += 1;
+            }
+        }
+    }
+    let confidence = if w.choices.is_empty() {
+        Confidence::Pasti
+    } else {
+        Confidence::PerluCek
+    };
+    Transliteration {
+        text: w.text,
+        segments: w.segments,
+        choices: w.choices,
+        confidence,
+        guideline: rules.script.guideline.clone(),
+    }
+}
