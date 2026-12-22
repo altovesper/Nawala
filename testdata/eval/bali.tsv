@@ -1,0 +1,184 @@
+# Evaluation set for Latin -> aksara Bali, written by hand. It is kept apart
+# from the gold set in testdata/bali.tsv: the gold set guards the rules in
+# tests, this set measures how often the default output is right.
+# Columns: latin as people type it (no accents), expected aksara as sign
+# names (see crates/nawala-core/tests/support/signs.rs), category:
+# word, place, person, loan, number, sentence. Spacing is continuous.
+# The expected spelling follows how the word is said: every e is written
+# as the pepet or taling it really is, and loanwords spelled the English
+# way are written as pronounced ("laundry" as londri). Following Pedoman Penulisan Papan Nama dengan Aksara Bali (1996).
+bale	ba la taling	word
+peken	pa pepet ka pepet na adeg	word
+wantilan	wa na adeg ta ulu la na adeg	word
+jeroan	ja pepet ra tedung-o wa na adeg	word
+jaba	ja ba	word
+pelinggih	pa pepet la ulu cecek ga ulu bisah	word
+candi	ca na adeg da ulu	word
+bentar	ba pepet na adeg ta surang	word
+kori	ka tedung-o ra ulu	word
+angkul-angkul	ha cecek ka suku la adeg ha cecek ka suku la adeg	word
+penjor	pa pepet na adeg ja tedung-o surang	word
+canang	ca na cecek	word
+banten	ba na adeg ta pepet na adeg	word
+segehan	sa pepet ga pepet ha na adeg	word
+ogoh-ogoh	ha tedung-o ga tedung-o bisah ha tedung-o ga tedung-o bisah	word
+tirta	ta ulu surang ta	word
+toya	ta tedung-o ya	word
+gede	ga pepet da taling	word
+cenik	ca pepet na ulu ka adeg	word
+rurung	ra suku ra suku cecek	word
+umah	ha suku ma bisah	word
+carik	ca ra ulu ka adeg	word
+subak	sa suku ba ka adeg	word
+tegal	ta pepet ga la adeg	word
+tukad	ta suku ka da adeg	word
+danu	da na suku	word
+segara	sa pepet ga ra	word
+gunung	ga suku na suku cecek	word
+alas	ha la sa adeg	word
+sanggah	sa cecek ga bisah	word
+merajan	ma pepet ra ja na adeg	word
+griya	ga adeg ra ulu ya	word
+jero	ja pepet ra tedung-o	word
+lawar	la wa surang	word
+betutu	ba pepet ta suku ta suku	word
+jaja	ja ja	word
+bunga	ba suku nga	word
+kantor	ka na adeg ta tedung-o surang	word
+kelurahan	ka pepet la suku ra ha na adeg	word
+kabupaten	ka ba suku pa ta taling na adeg	word
+bandara	ba na adeg da ra	word
+pantai	pa na adeg ta ha ulu	word
+pelabuhan	pa pepet la ba suku ha na adeg	word
+terminal	ta pepet surang ma ulu na la adeg	word
+lapangan	la pa nga na adeg	word
+kecamatan	ka pepet ca ma ta na adeg	word
+suksma	sa suku ka adeg sa adeg ma	word
+rahajeng	ra ha ja pepet cecek	word
+ampura	ha ma adeg pa suku ra	word
+semeton	sa pepet ma pepet ta tedung-o na adeg	word
+nasi	na sa ulu	word
+sate	sa ta taling	word
+nyuh	nya suku bisah	word
+biu	ba ulu ya suku	word
+siap	sa ulu ya pa adeg	word
+celeng	ca pepet la pepet cecek	word
+Denpasar	da taling na adeg pa sa surang	place
+Buleleng	ba suku la taling la taling cecek	place
+Jembrana	ja pepet ma adeg ba adeg ra na	place
+Karangasem	ka ra nga sa pepet ma adeg	place
+Tegallalang	ta pepet ga la adeg la la cecek	place
+Seminyak	sa pepet ma ulu nya ka adeg	place
+Legian	la pepet ga ulu ya na adeg	place
+Besakih	ba pepet sa ka ulu bisah	place
+Sidemen	sa ulu da pepet ma pepet na adeg	place
+Negara	na pepet ga ra	place
+Mengwi	ma pepet cecek wa ulu	place
+Pemuteran	pa pepet ma suku ta pepet ra na adeg	place
+Serangan	sa pepet ra nga na adeg	place
+Peliatan	pa pepet la ulu ya ta na adeg	place
+Kerobokan	ka pepet ra tedung-o ba tedung-o ka na adeg	place
+Semarapura	sa pepet ma ra pa suku ra	place
+Pejeng	pa pepet ja pepet cecek	place
+Keramas	ka pepet ra ma sa adeg	place
+Penglipuran	pa pepet cecek la ulu pa suku ra na adeg	place
+Tenganan	ta pepet nga na na adeg	place
+Pecatu	pa pepet ca ta suku	place
+Jimbaran	ja ulu ma adeg ba ra na adeg	place
+Canggu	ca cecek ga suku	place
+Uluwatu	ha suku la suku wa ta suku	place
+Nusa Dua	na suku sa da suku wa	place
+Candidasa	ca na adeg da ulu da sa	place
+Batur	ba ta suku surang	place
+Sukawati	sa suku ka wa ta ulu	place
+Celuk	ca pepet la suku ka adeg	place
+Tampaksiring	ta ma adeg pa ka adeg sa ulu ra ulu cecek	place
+Payangan	pa ya nga na adeg	place
+Susut	sa suku sa suku ta adeg	place
+Manggis	ma cecek ga ulu sa adeg	place
+Padangbai	pa da cecek ba ha ulu	place
+Tulamben	ta suku la ma adeg ba pepet na adeg	place
+Seririt	sa pepet ra ulu ra ulu ta adeg	place
+Tejakula	ta pepet ja ka suku la	place
+Kerambitan	ka pepet ra ma adeg ba ulu ta na adeg	place
+Baturiti	ba ta suku ra ulu ta ulu	place
+Penebel	pa pepet na pepet ba pepet la adeg	place
+Melaya	ma pepet la ya	place
+Pekutatan	pa pepet ka suku ta ta na adeg	place
+Wayan	wa ya na adeg	person
+Made	ma da taling	person
+Nyoman	nya tedung-o ma na adeg	person
+Ketut	ka pepet ta suku ta adeg	person
+Putu	pa suku ta suku	person
+Kadek	ka da taling ka adeg	person
+Komang	ka tedung-o ma cecek	person
+Gede	ga pepet da taling	person
+Ngurah	nga suku ra bisah	person
+Agung	ha ga suku cecek	person
+Gusti	ga suku sa adeg ta ulu	person
+Ayu	ha ya suku	person
+Dewa	da taling wa	person
+Dewi	da taling wa ulu	person
+Ari	ha ra ulu	person
+Arya	ha surang ya	person
+Wira	wa ulu ra	person
+Budi	ba suku da ulu	person
+Andy	ha na adeg da ulu	person
+Rudy	ra suku da ulu	person
+Hendra	ha taling na adeg da adeg ra	person
+Eka	ha taling ka	person
+Dwi	da adeg wa ulu	person
+Ida Bagus	ha ulu da ba ga suku sa adeg	person
+Cokorda	ca tedung-o ka tedung-o surang da	person
+Hendry	ha taling na adeg da adeg ra ulu	person
+televisi	ta taling la taling pa rerekan ulu sa ulu	loan
+komputer	ka tedung-o ma adeg pa suku ta pepet surang	loan
+internet	ha ulu na adeg ta pepet surang na taling ta adeg	loan
+hotel	ha tedung-o ta taling la adeg	loan
+taksi	ta ka adeg sa ulu	loan
+apotek	ha pa tedung-o ta taling ka adeg	loan
+salon	sa la tedung-o na adeg	loan
+kafe	ka pa rerekan taling	loan
+klinik	ka adeg la ulu na ulu ka adeg	loan
+dokter	da tedung-o ka adeg ta pepet surang	loan
+parkir	pa surang ka ulu surang	loan
+toilet	ta tedung-o wa ulu la taling ta adeg	loan
+elektronik	ha taling la taling ka adeg ta adeg ra tedung-o na ulu ka adeg	loan
+fotokopi	pa rerekan tedung-o ta tedung-o ka tedung-o pa ulu	loan
+bioskop	ba ulu ya tedung-o sa adeg ka tedung-o pa adeg	loan
+universitas	ha suku na ulu pa rerekan pepet surang sa ulu ta sa adeg	loan
+radio	ra da ulu ya tedung-o	loan
+video	pa rerekan ulu da taling ya tedung-o	loan
+festival	pa rerekan taling sa adeg ta ulu pa rerekan la adeg	loan
+musik	ma suku sa ulu ka adeg	loan
+villa	pa rerekan ulu la	loan
+laundry	la tedung-o na adeg da adeg ra ulu	loan
+coffee	ka tedung-o pa ulu	loan
+mall	ma tedung-o la adeg	loan
+17 Agustus 1945	d1 d7 ha ga suku sa adeg ta suku sa adeg d1 d9 d4 d5	number
+Gang 3	ga cecek d3	number
+Nomor 12	na tedung-o ma tedung-o surang d1 d2	number
+Blok 7	ba adeg la tedung-o ka adeg d7	number
+Kios 21	ka ulu ya tedung-o sa adeg d2 d1	number
+1998	d1 d9 d9 d8	number
+100	d1 d0 d0	number
+1 Januari	d1 ja na suku wa ra ulu	number
+Warsa 2027	wa surang sa d2 d0 d2 d7	number
+Lantai 3	la na adeg ta ha ulu d3	number
+Jalan Hayam Wuruk 45	ja la na adeg ha ya ma adeg wa suku ra suku ka adeg d4 d5	number
+Rahajeng semeng	ra ha ja pepet cecek sa pepet ma pepet cecek	sentence
+Rahajeng rauh	ra ha ja pepet cecek ra ha suku bisah	sentence
+Titiang mapangapura	ta ulu ta ulu ya cecek ma pa nga pa suku ra	sentence
+Jalan Gajah Mada, Denpasar.	ja la na adeg ga ja bisah ma da siki da taling na adeg pa sa surang pareren	sentence
+Pura Besakih ring Karangasem.	pa suku ra ba pepet sa ka ulu bisah ra ulu cecek ka ra nga sa pepet ma adeg pareren	sentence
+Pasar Badung buka semengan.	pa sa surang ba da suku cecek ba suku ka sa pepet ma pepet nga na adeg pareren	sentence
+Banjar Kaja, Sanur	ba na adeg ja surang ka ja siki sa na suku surang	sentence
+Sampunang ngutang luu ring tukad.	sa ma adeg pa suku na cecek nga suku ta cecek la suku wa suku ra ulu cecek ta suku ka da adeg pareren	sentence
+Kantor desa adat Kuta	ka na adeg ta tedung-o surang da taling sa ha da ta adeg ka suku ta	sentence
+Rumah makan Bali	ra suku ma bisah ma ka na adeg ba la ulu	sentence
+Pantai Kuta, Badung.	pa na adeg ta ha ulu ka suku ta siki ba da suku cecek pareren	sentence
+Selamat datang ring Bali	sa pepet la ma ta adeg da ta cecek ra ulu cecek ba la ulu	sentence
+Toko oleh-oleh	ta tedung-o ka tedung-o ha tedung-o la pepet bisah ha tedung-o la pepet bisah	sentence
+Galungan lan Kuningan	ga la suku nga na adeg la na adeg ka suku na ulu nga na adeg	sentence
+Ogoh-ogoh ring banjar	ha tedung-o ga tedung-o bisah ha tedung-o ga tedung-o bisah ra ulu cecek ba na adeg ja surang	sentence
+Warung Made	wa ra suku cecek ma da taling	sentence

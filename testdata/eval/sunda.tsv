@@ -1,0 +1,188 @@
+# Evaluation set for Latin -> aksara Sunda, written by hand. It is kept apart
+# from the gold set in testdata/sunda.tsv: the gold set guards the rules in
+# tests, this set measures how often the default output is right.
+# Columns: latin as people type it (no accents), expected aksara as sign
+# names (see crates/nawala-core/tests/support/signs.rs), category:
+# word, place, person, loan, number, sentence. Spacing is continuous.
+# The expected spelling follows how the word is said: every e is written
+# as the pepet or taling it really is, and loanwords spelled the English
+# way are written as pronounced ("laundry" as londri). Following Aksara Sunda Baku (1997).
+kasep	ka sa panaelaeng pa pamaeh	word
+beres	ba panaelaeng ra panaelaeng sa pamaeh	word
+enjing	swara-é na pamaeh ja panghulu panyecek	word
+peuting	pa paneuleung ta panghulu panyecek	word
+beurang	ba paneuleung ra panyecek	word
+haneut	ha na paneuleung ta pamaeh	word
+tiis	ta panghulu swara-i sa pamaeh	word
+lalab	la la ba pamaeh	word
+peuyeum	pa paneuleung ya paneuleung ma pamaeh	word
+surabi	sa panyuku ra ba panghulu	word
+colenak	ca panolong la panaelaeng na ka pamaeh	word
+bandrek	ba na pamaeh da panyakra panaelaeng ka pamaeh	word
+karedok	ka ra panaelaeng da panolong ka pamaeh	word
+cireng	ca panghulu ra panaelaeng panyecek	word
+seblak	sa pamepet ba panyiku ka pamaeh	word
+cilok	ca panghulu la panolong ka pamaeh	word
+gehu	ga panaelaeng ha panyuku	word
+batagor	ba ta ga panolong panglayar	word
+cendol	ca pamepet na pamaeh da panolong la pamaeh	word
+lotek	la panolong ta panaelaeng ka pamaeh	word
+bala-bala	ba la ba la	word
+kupat	ka panyuku pa ta pamaeh	word
+sate	sa ta panaelaeng	word
+bumi	ba panyuku ma panghulu	word
+lembur	la pamepet ma pamaeh ba panyuku panglayar	word
+sawah	sa wa pangwisad	word
+kebon	ka pamepet ba panolong na pamaeh	word
+walungan	wa la panyuku nga na pamaeh	word
+gunung	ga panyuku na panyuku panyecek	word
+leungeun	la paneuleung nga paneuleung na pamaeh	word
+panon	pa na panolong na pamaeh	word
+sirah	sa panghulu ra pangwisad	word
+huntu	ha panyuku na pamaeh ta panyuku	word
+ceuli	ca paneuleung la panghulu	word
+irung	swara-i ra panyuku panyecek	word
+budak	ba panyuku da ka pamaeh	word
+kolot	ka panolong la panolong ta pamaeh	word
+indung	swara-i na pamaeh da panyuku panyecek	word
+lanceuk	la na pamaeh ca paneuleung ka pamaeh	word
+sakola	sa ka panolong la	word
+kantor	ka na pamaeh ta panolong panglayar	word
+desa	da panaelaeng sa	word
+pasar	pa sa panglayar	word
+masigit	ma sa panghulu ga panghulu ta pamaeh	word
+pare	pa ra panaelaeng	word
+beas	ba pamepet swara-a sa pamaeh	word
+cau	ca swara-u	word
+jeruk	ja pamepet ra panyuku ka pamaeh	word
+hayam	ha ya ma pamaeh	word
+lauk	la swara-u ka pamaeh	word
+endog	swara-e na pamaeh da panolong ga pamaeh	word
+uyah	swara-u ya pangwisad	word
+teh	ta panaelaeng pangwisad	word
+wilujeng	wa panghulu la panyuku ja pamepet panyecek	word
+sumping	sa panyuku ma pamaeh pa panghulu panyecek	word
+rampes	ra ma pamaeh pa panaelaeng sa pamaeh	word
+punten	pa panyuku na pamaeh ta pamepet na pamaeh	word
+mangga	ma panyecek ga	word
+muhun	ma panyuku ha panyuku na pamaeh	word
+sanes	sa na panaelaeng sa pamaeh	word
+meong	ma panaelaeng swara-o panyecek	word
+maung	ma swara-u panyecek	word
+oray	swara-o ra ya pamaeh	word
+munding	ma panyuku na pamaeh da panghulu panyecek	word
+Lembang	la pamepet ma pamaeh ba panyecek	place
+Soreang	sa panolong ra panaelaeng swara-a panyecek	place
+Ciwidey	ca panghulu wa panghulu da panaelaeng ya pamaeh	place
+Rancaekek	ra na pamaeh ca swara-é ka panaelaeng ka pamaeh	place
+Subang	sa panyuku ba panyecek	place
+Purwakarta	pa panyuku panglayar wa ka panglayar ta	place
+Karawang	ka ra wa panyecek	place
+Cimahi	ca panghulu ma ha panghulu	place
+Banjar	ba na pamaeh ja panglayar	place
+Jatinangor	ja ta panghulu na nga panolong panglayar	place
+Dago	da ga panolong	place
+Pangalengan	pa nga la pamepet nga na pamaeh	place
+Padalarang	pa da la ra panyecek	place
+Cipanas	ca panghulu pa na sa pamaeh	place
+Pelabuhanratu	pa pamepet la ba panyuku ha na pamaeh ra ta panyuku	place
+Cikapundung	ca panghulu ka pa panyuku na pamaeh da panyuku panyecek	place
+Cicalengka	ca panghulu ca la pamepet panyecek ka	place
+Majalaya	ma ja la ya	place
+Banjaran	ba na pamaeh ja ra na pamaeh	place
+Ciparay	ca panghulu pa ra ya pamaeh	place
+Cileunyi	ca panghulu la paneuleung nya panghulu	place
+Tanjungsari	ta na pamaeh ja panyuku panyecek sa ra panghulu	place
+Cibadak	ca panghulu ba da ka pamaeh	place
+Cicurug	ca panghulu ca panyuku ra panyuku ga pamaeh	place
+Cikajang	ca panghulu ka ja panyecek	place
+Kadungora	ka da panyuku nga panolong ra	place
+Singaparna	sa panghulu nga pa panglayar na	place
+Rajapolah	ra ja pa panolong la pangwisad	place
+Panjalu	pa na pamaeh ja la panyuku	place
+Kawali	ka wa la panghulu	place
+Cijulang	ca panghulu ja panyuku la panyecek	place
+Batukaras	ba ta panyuku ka ra sa pamaeh	place
+Majalengka	ma ja la panaelaeng panyecek ka	place
+Kadipaten	ka da panghulu pa ta panaelaeng na pamaeh	place
+Jatiwangi	ja ta panghulu wa nga panghulu	place
+Talaga	ta la ga	place
+Palimanan	pa la panghulu ma na na pamaeh	place
+Losari	la panolong sa ra panghulu	place
+Asep	swara-a sa panaelaeng pa pamaeh	person
+Ujang	swara-u ja panyecek	person
+Cecep	ca panaelaeng ca panaelaeng pa pamaeh	person
+Dede	da panaelaeng da panaelaeng	person
+Euis	swara-eu swara-i sa pamaeh	person
+Neng	na panaelaeng panyecek	person
+Iis	swara-i swara-i sa pamaeh	person
+Ade	swara-a da panaelaeng	person
+Yayan	ya ya na pamaeh	person
+Dadang	da da panyecek	person
+Cucu	ca panyuku ca panyuku	person
+Agus	swara-a ga panyuku sa pamaeh	person
+Budi	ba panyuku da panghulu	person
+Siti	sa panghulu ta panghulu	person
+Dewi	da panaelaeng wa panghulu	person
+Andy	swara-a na pamaeh da panghulu	person
+Rudy	ra panyuku da panghulu	person
+Hendra	ha panaelaeng na pamaeh da panyakra	person
+Iwan	swara-i wa na pamaeh	person
+Lilis	la panghulu la panghulu sa pamaeh	person
+Tatang	ta ta panyecek	person
+Wawan	wa wa na pamaeh	person
+Rizky	ra panghulu za pamaeh ka panghulu	person
+Hendry	ha panaelaeng na pamaeh da panyakra panghulu	person
+televisi	ta panaelaeng la panaelaeng va panghulu sa panghulu	loan
+komputer	ka panolong ma pamaeh pa panyuku ta pamepet panglayar	loan
+internet	swara-i na pamaeh ta pamepet panglayar na panaelaeng ta pamaeh	loan
+hotel	ha panolong ta panaelaeng la pamaeh	loan
+taksi	ta ka pamaeh sa panghulu	loan
+apotek	swara-a pa panolong ta panaelaeng ka pamaeh	loan
+salon	sa la panolong na pamaeh	loan
+kafe	ka fa panaelaeng	loan
+klinik	ka panyiku panghulu na panghulu ka pamaeh	loan
+dokter	da panolong ka pamaeh ta pamepet panglayar	loan
+parkir	pa panglayar ka panghulu panglayar	loan
+toilet	ta panolong swara-i la panaelaeng ta pamaeh	loan
+elektronik	swara-é la panaelaeng ka pamaeh ta panyakra panolong na panghulu ka pamaeh	loan
+fotokopi	fa panolong ta panolong ka panolong pa panghulu	loan
+bioskop	ba panghulu swara-o sa pamaeh ka panolong pa pamaeh	loan
+universitas	swara-u na panghulu va pamepet panglayar sa panghulu ta sa pamaeh	loan
+stasiun	sa pamaeh ta sa panghulu swara-u na pamaeh	loan
+terminal	ta pamepet panglayar ma panghulu na la pamaeh	loan
+radio	ra da panghulu swara-o	loan
+video	va panghulu da panaelaeng swara-o	loan
+festival	fa panaelaeng sa pamaeh ta panghulu va la pamaeh	loan
+musik	ma panyuku sa panghulu ka pamaeh	loan
+laundry	la panolong na pamaeh da panyakra panghulu	loan
+coffee	ka panolong pa panghulu	loan
+mall	ma panolong la pamaeh	loan
+17 Agustus 1945	| d1 d7 | swara-a ga panyuku sa pamaeh ta panyuku sa pamaeh | d1 d9 d4 d5 |	number
+Gang 3	ga panyecek | d3 |	number
+Nomor 12	na panolong ma panolong panglayar | d1 d2 |	number
+Blok 7	ba panyiku panolong ka pamaeh | d7 |	number
+Kios 21	ka panghulu swara-o sa pamaeh | d2 d1 |	number
+1998	| d1 d9 d9 d8 |	number
+100	| d1 d0 d0 |	number
+1 Januari	| d1 | ja na panyuku swara-a ra panghulu	number
+Taun 2027	ta swara-u na pamaeh | d2 d0 d2 d7 |	number
+Lantai 3	la na pamaeh ta swara-i | d3 |	number
+Jalan Braga 45	ja la na pamaeh ba panyakra ga | d4 d5 |	number
+Wilujeng sumping	wa panghulu la panyuku ja pamepet panyecek sa panyuku ma pamaeh pa panghulu panyecek	sentence
+Sampurasun	sa ma pamaeh pa panyuku ra sa panyuku na pamaeh	sentence
+Mangga linggih	ma panyecek ga la panghulu panyecek ga panghulu pangwisad	sentence
+Punten, abdi bade angkat.	pa panyuku na pamaeh ta pamepet na pamaeh , swara-a ba pamaeh da panghulu ba da panaelaeng swara-a panyecek ka ta pamaeh .	sentence
+Abdi bogoh ka Bandung.	swara-a ba pamaeh da panghulu ba panolong ga panolong pangwisad ka ba na pamaeh da panyuku panyecek .	sentence
+Ulah miceun runtah ka walungan.	swara-u la pangwisad ma panghulu ca paneuleung na pamaeh ra panyuku na pamaeh ta pangwisad ka wa la panyuku nga na pamaeh .	sentence
+Imah abdi caket pasar.	swara-i ma pangwisad swara-a ba pamaeh da panghulu ca ka pamepet ta pamaeh pa sa panglayar .	sentence
+Budak keur diajar.	ba panyuku da ka pamaeh ka paneuleung panglayar da panghulu swara-a ja panglayar .	sentence
+Indung keur masak sangu.	swara-i na pamaeh da panyuku panyecek ka paneuleung panglayar ma sa ka pamaeh sa nga panyuku .	sentence
+Ieu teh imah abdi.	swara-i swara-eu ta panaelaeng pangwisad swara-i ma pangwisad swara-a ba pamaeh da panghulu .	sentence
+Jalan Asia Afrika, Bandung.	ja la na pamaeh swara-a sa panghulu swara-a swara-a fa panyakra panghulu ka , ba na pamaeh da panyuku panyecek .	sentence
+Sakola dasar negeri	sa ka panolong la da sa panglayar na pamepet ga pamepet ra panghulu	sentence
+Kantor desa Sukamaju	ka na pamaeh ta panolong panglayar da panaelaeng sa sa panyuku ka ma ja panyuku	sentence
+Warung sangu Sunda	wa ra panyuku panyecek sa nga panyuku sa panyuku na pamaeh da	sentence
+Wilujeng enjing	wa panghulu la panyuku ja pamepet panyecek swara-é na pamaeh ja panghulu panyecek	sentence
+Hayu urang ngopi.	ha ya panyuku swara-u ra panyecek nga panolong pa panghulu .	sentence
+Kota Kembang	ka panolong ta ka pamepet ma pamaeh ba panyecek	sentence
