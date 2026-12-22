@@ -18,6 +18,38 @@ pub(crate) struct Rules {
     pub independent: Independent,
     pub numerals: Numerals,
     pub punctuation: BTreeMap<String, String>,
+    pub names: Names,
+    #[serde(default)]
+    pub sign_names: BTreeMap<String, String>,
+    pub check: Check,
+}
+
+/// Sign names used in checker messages.
+#[derive(Debug, Deserialize)]
+pub(crate) struct Names {
+    pub virama: String,
+    pub nukta: Option<String>,
+    pub medial: String,
+    pub vowel: String,
+    pub final_sign: String,
+    pub wrap: Option<String>,
+    pub cluster: String,
+}
+
+/// Character classes for the checker beyond the transliteration tables.
+#[derive(Debug, Deserialize)]
+pub(crate) struct Check {
+    /// Whether virama + consonant stacks into a subjoined form.
+    pub stacking: bool,
+    /// Code point ranges of letters, as `"A984-A9B2"`.
+    pub letters: Vec<String>,
+    /// Vowel signs drawn left of the base but stored after it.
+    #[serde(default)]
+    pub prebase: String,
+    #[serde(default)]
+    pub other_vowels: String,
+    #[serde(default)]
+    pub other_finals: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -75,6 +107,26 @@ impl Rules {
         let rekan = self.rekan.iter().find(|r| r.latin == unit)?;
         let base = self.consonants.get(&rekan.base)?;
         Some(format!("{base}{}", self.script.nukta))
+    }
+
+    /// Name of a sign for messages, falling back to its code point.
+    pub fn sign_name(&self, c: char) -> String {
+        self.sign_names
+            .get(c.encode_utf8(&mut [0; 4]) as &str)
+            .cloned()
+            .unwrap_or_else(|| format!("U+{:04X}", u32::from(c)))
+    }
+
+    /// Letter ranges from `[check] letters`.
+    pub fn letter_ranges(&self) -> Vec<(u32, u32)> {
+        self.check
+            .letters
+            .iter()
+            .filter_map(|r| {
+                let (a, b) = r.split_once('-')?;
+                Some((u32::from_str_radix(a, 16).ok()?, u32::from_str_radix(b, 16).ok()?))
+            })
+            .collect()
     }
 
     pub fn medial(&self, unit: &str) -> Option<&str> {

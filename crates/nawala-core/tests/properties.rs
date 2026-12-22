@@ -1,6 +1,6 @@
 //! Property tests: no input panics, and unambiguous words survive a round trip.
 
-use nawala_core::{Confidence, EVowel, Options, Script, Spacing, read, transliterate};
+use nawala_core::{Confidence, EVowel, Options, Script, Spacing, check, fix_all, read, transliterate};
 use proptest::prelude::*;
 
 const ONSETS: &[&str] = &[
@@ -46,6 +46,17 @@ proptest! {
         }
         let r = read(&input, Script::Jawa);
         prop_assert!(r.segments.iter().all(|s| s.aksara.end <= input.len()));
+    }
+
+    #[test]
+    fn checker_never_panics_and_safe_fixes_settle(input in "[\u{A980}-\u{A9DF} \u{200B}]{0,24}") {
+        for f in check(&input, Script::Jawa) {
+            prop_assert!(input.is_char_boundary(f.range.start) && input.is_char_boundary(f.range.end));
+            prop_assert!(f.code.starts_with("JW-"));
+        }
+        let fixed = fix_all(&input, Script::Jawa);
+        let left: Vec<String> = check(&fixed, Script::Jawa).into_iter().filter(|f| f.safe).map(|f| f.code).collect();
+        prop_assert!(left.is_empty(), "{:?} left after fixing {:?}", left, input);
     }
 
     #[test]
