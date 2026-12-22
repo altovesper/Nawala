@@ -203,7 +203,7 @@ fn gold_aksara_passes_the_checker() {
 
 #[test]
 fn reading_back_gives_the_latin() {
-    for script in [Script::Jawa] {
+    for script in Script::ALL {
         for (latin, aksara, round_trip) in cases(script) {
             if round_trip {
                 let normal = latin.to_lowercase().replace('è', "é").replace('ê', "e");
