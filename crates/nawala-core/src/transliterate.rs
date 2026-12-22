@@ -56,9 +56,13 @@ fn syllables(rules: &Rules, word: &[Tok]) -> Vec<Syllable> {
             syl.coda = between;
         } else {
             let len = between.len();
+            // A nasal before r, y or l closes the syllable instead of
+            // carrying a medial: "Pelabuhanratu" is han-ra-tu, not ha-nra-tu.
+            // At the start of a word the cluster is still one onset (ngr-).
             let keep = if len >= 2
                 && is_medial(rules, unit(&word[between[len - 1]]))
                 && takes_medial(rules, unit(&word[between[len - 2]]))
+                && !matches!(unit(&word[between[len - 2]]), "m" | "n" | "ng" | "ny")
             {
                 2
             } else {

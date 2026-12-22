@@ -123,6 +123,27 @@ fn a_plain_e_is_a_choice_and_can_be_overridden() {
 }
 
 #[test]
+fn a_nasal_inside_a_word_closes_its_syllable() {
+    let sunda = Options {
+        script: Script::Sunda,
+        ..Options::default()
+    };
+    // han-ra-tu: na with pamaeh, then ra, never na with panyakra.
+    let t = transliterate("Pelabuhanratu", &sunda).text;
+    assert!(t.contains("\u{1B94}\u{1BAA}\u{1B9B}"), "{t:?}");
+    assert!(!t.contains("\u{1B94}\u{1BA2}"), "{t:?}");
+    // Javanese pangrawit: cecak for ng, then ra.
+    let t = transliterate("pangrawit", &Options::default()).text;
+    assert!(t.contains("\u{A981}\u{A9AB}"), "{t:?}");
+    // Other consonants still take the medial: Indramayu keeps d + cakra.
+    assert!(
+        transliterate("Indramayu", &Options::default())
+            .text
+            .contains("\u{A9A2}\u{A9BF}")
+    );
+}
+
+#[test]
 fn segments_map_each_syllable_to_its_latin() {
     let input = "kembang";
     let t = transliterate(input, &Options::default());
