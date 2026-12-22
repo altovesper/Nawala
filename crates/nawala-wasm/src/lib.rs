@@ -4,7 +4,7 @@
 //! units. Every range that crosses this boundary is converted here, so the
 //! playground can call `input.slice(start, end)` without knowing about bytes.
 
-use nawala_core::{ChoiceKind, Confidence, EVowel, Script, Spacing};
+use nawala_core::{ChoiceKind, Confidence, EVowel, Finding, Script, Spacing};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::{JsError, JsValue, wasm_bindgen};
 
@@ -19,28 +19,31 @@ pub fn version() -> String {
     nawala_core::VERSION.to_owned()
 }
 
-/// Ids the bindings accept. Add `("sunda", Script::Sunda)` and
-/// `("bali", Script::Bali)` here once the core has them; the playground
-/// enables a script as soon as it shows up in [`scripts`].
-const SCRIPTS: &[(&str, Script)] = &[("jawa", Script::Jawa)];
+/// Id of a script as JavaScript sees it.
+#[must_use]
+pub fn script_id(script: Script) -> &'static str {
+    match script {
+        Script::Jawa => "jawa",
+        Script::Sunda => "sunda",
+        Script::Bali => "bali",
+    }
+}
 
-/// Scripts the core can write today.
+/// Scripts the core can write, in the order the playground lists them.
 #[wasm_bindgen]
 #[must_use]
 pub fn scripts() -> Vec<String> {
-    SCRIPTS.iter().map(|(id, _)| (*id).to_owned()).collect()
+    Script::ALL.iter().map(|&s| script_id(s).to_owned()).collect()
 }
 
 /// Parses a script id coming from JavaScript.
 ///
 /// # Errors
-/// Returns a message in Indonesian when the script is unknown or not yet
-/// supported by the core.
+/// Returns a message in Indonesian when the script is unknown.
 pub fn parse_script(id: &str) -> Result<Script, String> {
-    SCRIPTS
-        .iter()
-        .find(|(known, _)| *known == id)
-        .map(|&(_, script)| script)
+    Script::ALL
+        .into_iter()
+        .find(|&s| script_id(s) == id)
         .ok_or_else(|| format!("Aksara \"{id}\" belum tersedia di mesin ini."))
 }
 
@@ -191,6 +194,62 @@ pub fn read_utf16(input: &str, script: &str) -> Result<ReadingOut, String> {
     })
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct FixOut {
+    pub range: Span,
+    pub replacement: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct FindingOut {
+    pub code: String,
+    pub range: Span,
+    pub message: String,
+    pub fix: Option<FixOut>,
+    pub safe: bool,
+}
+
+fn finding_out(offsets: &Offsets, f: &Finding) -> FindingOut {
+    FindingOut {
+        code: f.code.clone(),
+        range: offsets.span(&f.range),
+        message: f.message.clone(),
+        fix: f.fix.as_ref().map(|fix| FixOut {
+            range: offsets.span(&fix.range),
+            replacement: fix.replacement.clone(),
+        }),
+        safe: f.safe,
+    }
+}
+
+/// Findings for aksara text, with UTF-16 ranges.
+///
+/// # Errors
+/// Returns a message when the script is not recognised.
+pub fn check_utf16(input: &str, script: &str) -> Result<Vec<FindingOut>, String> {
+    let script = parse_script(script)?;
+    let offsets = Offsets::new(input);
+    Ok(nawala_core::check(input, script)
+        .iter()
+        .map(|f| finding_out(&offsets, f))
+        .collect())
+}
+
+/// Applies the safe fix of one finding, picked by its index in the list
+/// [`check_utf16`] returned for the same input. Unsafe or missing fixes leave
+/// the text unchanged.
+///
+/// # Errors
+/// Returns a message when the script is not recognised.
+pub fn fix_one_utf16(input: &str, script: &str, index: usize) -> Result<String, String> {
+    let script = parse_script(script)?;
+    let findings = nawala_core::check(input, script);
+    Ok(match findings.get(index) {
+        Some(f) => nawala_core::apply_safe_fixes(input, std::slice::from_ref(f)),
+        None => input.to_owned(),
+    })
+}
+
 fn to_js<T: Serialize>(value: &T) -> Result<JsValue, JsError> {
     value
         .serialize(&serde_wasm_bindgen::Serializer::json_compatible())
@@ -222,6 +281,35 @@ pub fn read(input: &str, script: &str) -> Result<JsValue, JsError> {
     to_js(&out)
 }
 
+/// Checks aksara text. Returns `[{ code, range, message, fix, safe }]`.
+///
+/// # Errors
+/// Throws when the script is not supported.
+#[wasm_bindgen]
+pub fn check(input: &str, script: &str) -> Result<JsValue, JsError> {
+    let out = check_utf16(input, script).map_err(|e| JsError::new(&e))?;
+    to_js(&out)
+}
+
+/// Applies the safe fix of finding `index`.
+///
+/// # Errors
+/// Throws when the script is not supported.
+#[wasm_bindgen]
+pub fn fix_one(input: &str, script: &str, index: usize) -> Result<String, JsError> {
+    fix_one_utf16(input, script, index).map_err(|e| JsError::new(&e))
+}
+
+/// Applies every safe fix, repeating until none is left.
+///
+/// # Errors
+/// Throws when the script is not supported.
+#[wasm_bindgen]
+pub fn fix_all(input: &str, script: &str) -> Result<String, JsError> {
+    let script = parse_script(script).map_err(|e| JsError::new(&e))?;
+    Ok(nawala_core::fix_all(input, script))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -232,9 +320,44 @@ mod tests {
     }
 
     #[test]
-    fn only_jawa_is_listed_for_now() {
-        assert_eq!(scripts(), vec!["jawa".to_owned()]);
-        assert!(parse_script("sunda").is_err());
+    fn lists_every_script_in_order() {
+        assert_eq!(
+            scripts(),
+            vec!["jawa".to_owned(), "sunda".to_owned(), "bali".to_owned()]
+        );
+        assert!(parse_script("lontara").is_err());
+    }
+
+    #[test]
+    fn sunda_has_no_e_choices() {
+        let options = OptionsIn {
+            script: Some("sunda".into()),
+            ..OptionsIn::default()
+        };
+        let out = transliterate_utf16("sate kecap", &options).unwrap();
+        assert_eq!(out.choices, vec![]);
+        assert_eq!(out.confidence, "pasti");
+    }
+
+    #[test]
+    fn clean_text_has_no_findings() {
+        let written = transliterate_utf16("Toko Roti Sari", &OptionsIn::default()).unwrap();
+        assert_eq!(check_utf16(&written.text, "jawa").unwrap(), vec![]);
+    }
+
+    #[test]
+    fn findings_use_utf16_ranges_and_fix_one_applies_them() {
+        // Ka, then cecak stored before suku: the final sign belongs after the vowel.
+        let bad = "\u{A98F}\u{A981}\u{A9B8}";
+        let findings = check_utf16(bad, "jawa").unwrap();
+        assert_eq!(findings.len(), 1);
+        let f = &findings[0];
+        assert_eq!(f.code, "JW-ORD-01");
+        assert!(f.safe);
+        // Three BMP chars: the range is in units (at most 3), not bytes (9).
+        assert!(f.range.end <= 3);
+        assert_eq!(fix_one_utf16(bad, "jawa", 0).unwrap(), "\u{A98F}\u{A9B8}\u{A981}");
+        assert_eq!(fix_one_utf16(bad, "jawa", 5).unwrap(), bad);
     }
 
     #[test]
