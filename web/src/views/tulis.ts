@@ -55,11 +55,12 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
   let page = 1;
   let state: 'loading' | 'ready' | 'error' = 'loading';
   let errorText = '';
+  let lastAksara = '';
 
   let linker: Linker | null = null;
   const editor = new Editor({
     label: 'Teks Latin',
-    placeholder: 'Ketik nama atau kalimat, misalnya Toko Roti Sari',
+    placeholder: 'Ketik di sini, misalnya Toko Roti Sari',
     value: last,
     linker: () => linker,
   });
@@ -85,13 +86,13 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
       'div',
       { class: 'panel-foot' },
       h('span', {}, 'Ketik ', h('kbd', {}, 'ê'), ' untuk pepet atau ', h('kbd', {}, 'é'), ' untuk taling agar hasilnya pasti.'),
-      h('span', { class: 'hide-phone' }, h('kbd', {}, '/'), ' untuk mengetik'),
+      h('span', { class: 'hide-phone kbd-hint' }, h('kbd', {}, '/'), ' untuk mengetik'),
     ),
   );
   const aksaraPanel = h(
     'section',
     { class: 'panel', 'aria-label': 'Aksara' },
-    h('div', { class: 'panel-head' }, h('span', { style: 'display:flex;gap:14px;align-items:baseline' }, aksaraLabel, status), copyBtn),
+    h('div', { class: 'panel-head' }, h('span', { class: 'panel-title' }, aksaraLabel, status), copyBtn),
     outBody,
     outFoot,
   );
@@ -107,9 +108,9 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
       h(
         'div',
         {},
-        h('span', { class: 'eyebrow' }, 'Tulis'),
-        h('h1', {}, 'Tulis namanya, dapatkan aksaranya.'),
-        h('p', { class: 'lede' }, 'Setiap suku kata tersambung ke aksaranya. Arahkan kursor ke salah satu sisi untuk melihat pasangannya. Bunyi e yang tidak bisa ditentukan dari ejaan ditandai perlu cek dan bisa kamu pilih.'),
+        h('span', { class: 'eyebrow' }, 'Tulis · Latin ke aksara'),
+        h('h1', {}, 'Tulis namamu, lihat ', h('em', {}, 'aksaranya'), '.'),
+        h('p', { class: 'lede' }, 'Nama toko, nama jalan, atau namamu sendiri. Arahkan kursor ke satu suku kata, pasangannya di sisi lain ikut menyala. Kalau bunyi e-nya ragu, kamu yang memilih.'),
       ),
     ),
     h('div', { class: 'toolbar' }, picker, h('label', { class: 'check', for: 'spasi' }, spacing, 'Spasi antarkata'), note),
@@ -147,7 +148,7 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
       fill(outBody,
         h('div', { class: 'skeleton', 'aria-label': 'Memuat mesin aksara' }, h('span'), h('span'), h('span')),
       );
-      fill(outFoot, h('span', {}, 'Memuat mesin aksara di perangkat…'));
+      fill(outFoot, h('span', {}, 'Menyiapkan mesin aksara di perangkatmu…'));
       return;
     }
     if (state === 'error') {
@@ -157,8 +158,8 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
           'div',
           { class: 'state is-error', role: 'alert' },
           icon(CircleAlert, 28),
-          h('h2', {}, 'Mesin aksara gagal dimuat'),
-          h('p', {}, `Muat ulang halaman. Jika tetap gagal, browser ini mungkin tidak mendukung WebAssembly; coba Chrome, Firefox, atau Safari versi terbaru. (${errorText})`),
+          h('h2', {}, 'Mesin aksaranya belum mau jalan'),
+          h('p', {}, `Muat ulang halaman. Kalau tetap gagal, browser ini mungkin belum mendukung WebAssembly; coba Chrome, Firefox, atau Safari terbaru. (${errorText})`),
           h('div', { class: 'state-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => location.reload() }, icon(RefreshCw, 16), 'Muat ulang')),
         ),
       );
@@ -167,20 +168,32 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
     }
     if (!editor.value.trim()) {
       status.textContent = '';
+      lastAksara = '';
+      const sample = h('div', { class: 'sample', 'aria-hidden': 'true' });
       fill(outBody,
         h(
           'div',
           { class: 'state' },
-          icon(PenLine, 28),
+          sample,
           h('h2', {}, 'Aksaranya muncul di sini'),
-          h('p', {}, 'Ketik nama usaha, nama jalan, atau kalimat di sebelah kiri. Hasilnya langsung tampil, suku kata demi suku kata.'),
+          h('p', {}, 'Ketik apa saja di kolom Latin. Hasilnya tampil langsung, suku kata demi suku kata.'),
           h(
             'div',
             { class: 'state-actions' },
-            h('button', { class: 'btn', type: 'button', onclick: () => open(script.sample) }, `Coba “${script.sample}”`),
+            h('button', { class: 'btn', type: 'button', onclick: () => open(script.sample) }, icon(PenLine, 16), `Tulis “${script.sample}”`),
           ),
         ),
       );
+      // The sample name writes itself onto the leaf, left to right.
+      transliterate(script.sample, { script: script.id, spacing: 'continuous', eChoices: [] })
+        .then((r) => {
+          if (!sample.isConnected) return;
+          fill(sample,
+            h('span', { class: 'sample-aksara', lang: script.lang, style: `font-family:${script.font}` }, r.text),
+            h('span', { class: 'sample-latin' }, script.sample),
+          );
+        })
+        .catch(() => undefined);
       fill(outFoot, h('span', {}, result?.guideline ? `Pedoman: ${result.guideline}` : ''));
       return;
     }
@@ -191,12 +204,15 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
     status.className = `status ${n ? 'status-cek' : 'status-pasti'}`;
     status.textContent = n ? `perlu cek (${fmt(n)} pilihan)` : total ? `pasti (${fmt(total)} dipilih)` : 'pasti';
 
-    const lontar = h('div', { class: 'lontar', lang: script.lang, style: `font-family:${script.font}` });
+    // Only a change after the first result settles in; the first paint stays still.
+    const changed = lastAksara !== '' && result.text !== lastAksara;
+    lastAksara = result.text;
+    const lontar = h('div', { class: changed ? 'lontar is-new' : 'lontar', lang: script.lang, style: `font-family:${script.font}` });
     lontar.append(segmentSpans(result.text, result.segments, 'aksara'));
     const echo = h('div', { class: 'echo', 'aria-hidden': 'true' });
     echo.append(segmentSpans(editor.value, result.segments, 'latin', isChoice(result.choices)));
     fill(outBody, lontar, echo);
-    fill(outFoot, h('span', {}, 'Pedoman: ', h('strong', { style: 'font-weight:500;color:var(--ink-2)' }, result.guideline)), h('span', { class: 'mono' }, `${fmt(result.segments.length)} suku kata`));
+    fill(outFoot, h('span', {}, 'Pedoman: ', h('strong', {}, result.guideline)), h('span', { class: 'mono' }, `${fmt(result.segments.length)} suku kata`));
     linker?.refresh();
   }
 
@@ -223,10 +239,10 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
         head,
         h(
           'p',
-          { class: 'panel-body', style: 'color:var(--ink-2)' },
+          { class: 'panel-body panel-text' },
           currentScript().id === 'sunda'
-            ? 'Dalam aksara Sunda, e tanpa aksen selalu dibaca pepet, jadi tidak ada yang perlu dipilih. Tulis é untuk bunyi taling.'
-            : 'Tidak ada e yang perlu dipilih. Semua bunyi sudah jelas dari ejaan, atau sudah ditulis dengan aksen ê dan é.',
+            ? 'Di aksara Sunda, e tanpa aksen selalu dibaca pepet, jadi tidak ada yang perlu dipilih. Tulis é kalau bunyinya taling.'
+            : 'Tidak ada e yang perlu dipilih. Bunyinya sudah jelas dari ejaan, atau sudah kamu tulis dengan ê dan é.',
         ),
       );
       return;
@@ -269,11 +285,11 @@ export function tulisView(): { el: HTMLElement; focus: () => void; open: (text: 
         h('td', {}, toggle),
         h(
           'td',
-          { class: 'hide-phone muted', style: 'font-size:14.5px' },
+          { class: 'hide-phone muted reads-as' },
           c.chosen === 'pepet' ? 'ê seperti pada “emas”' : 'é seperti pada “sate”',
           choices.has(c.latin.start) ? null : h('span', { class: 'status-cek' }, ' · bawaan, belum dipilih'),
         ),
-        h('td', { class: 'word-aksara', lang: currentScript().lang, style: `text-align:right;font-family:${currentScript().font}` }, aksaraFor(result!, w.start, w.end)),
+        h('td', { class: 'word-aksara', lang: currentScript().lang, style: `font-family:${currentScript().font}` }, aksaraFor(result!, w.start, w.end)),
       );
     });
     const table = h(

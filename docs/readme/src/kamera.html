@@ -1,44 +1,58 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
-<link rel="stylesheet" href="../../../web/node_modules/@fontsource/source-serif-4/600.css">
+<link rel="stylesheet" href="../../../web/node_modules/@fontsource/young-serif/400.css">
 <link rel="stylesheet" href="../../../web/node_modules/@fontsource/hanken-grotesk/400.css">
 <link rel="stylesheet" href="../../../web/node_modules/@fontsource/hanken-grotesk/600.css">
 <link rel="stylesheet" href="../../../web/node_modules/@fontsource/ibm-plex-mono/500.css">
 <link rel="stylesheet" href="../../../web/node_modules/@fontsource/noto-sans-javanese/500.css">
 <style>
-  :root { --bg:#F7F3EA; --surface:#FFFDF8; --ink:#1E2433; --muted:#5A6070; --line:#D9D1C0; --accent:#1F4E79; }
+  :root { --bg:#F5EDDC; --leaf:#FBF5E6; --leaf2:#F2E5C4; --ink:#231E19; --ink2:#4E4439; --line:#E0CFAB; --soga:#7B4A26; --wedel:#1F4E79; --kunyit:#EDB42F; --kunyit-soft:#F8E2A6; --pasti:#2E6A38; }
   * { box-sizing:border-box; margin:0 }
-  body { width:1600px; height:900px; background:var(--bg); color:var(--ink); font-family:"Hanken Grotesk",sans-serif; padding:64px 72px; display:grid; grid-template-columns: 1fr 380px; gap:56px; }
-  .eyebrow { font:500 14px "IBM Plex Mono",monospace; letter-spacing:.16em; color:var(--muted); text-transform:uppercase }
-  h1 { font:600 52px/1.1 "Source Serif 4",serif; margin:14px 0 18px; max-width:860px }
-  p.lede { font-size:21px; line-height:1.5; color:var(--muted); max-width:820px }
-  .flow { margin-top:44px; display:grid; grid-template-columns: repeat(3, 1fr); border:1px solid var(--line); background:var(--surface); border-radius:4px }
-  .step { padding:26px 26px 30px; border-right:1px solid var(--line); min-height:330px; display:flex; flex-direction:column; gap:14px }
-  .step:last-child { border-right:0 }
-  .num { font:500 13px "IBM Plex Mono",monospace; color:var(--accent); letter-spacing:.12em }
-  .step h2 { font:600 25px/1.2 "Source Serif 4",serif }
-  .step p { font-size:16.5px; line-height:1.5; color:var(--muted) }
-  .sign { margin-top:auto; border:3px solid var(--ink); background:#F3EEE2; padding:14px 10px; text-align:center; font:600 26px "Hanken Grotesk",sans-serif; letter-spacing:.08em }
-  .sign small { display:block; font-size:14px; letter-spacing:.02em; font-weight:400; color:var(--muted); margin-top:4px }
-  .code { margin-top:auto; font:500 14px/1.9 "IBM Plex Mono",monospace; border-top:1px solid var(--line); padding-top:12px }
-  .code span { color:var(--accent) }
-  .aksara { margin-top:auto; font:500 34px/1.9 "Noto Sans Javanese",sans-serif; color:var(--accent); border-top:1px solid var(--line); padding-top:8px }
-  .phone { align-self:center; width:380px; height:772px; border:12px solid var(--ink); border-radius:44px; overflow:hidden; background:var(--ink) }
+  body { width:1600px; height:900px; background:var(--bg); color:var(--ink); font-family:"Hanken Grotesk",sans-serif; padding:60px 72px; display:grid; grid-template-columns: 1fr 380px; gap:64px; position:relative; overflow:hidden }
+  .doodle { position:absolute; inset:0; color:var(--soga); z-index:-1 }
+  .eyebrow { font:500 14px "IBM Plex Mono",monospace; letter-spacing:.14em; color:var(--soga); text-transform:uppercase; display:flex; align-items:center; gap:12px }
+  .eyebrow::before { content:''; width:10px; height:10px; background:var(--kunyit); outline:1.5px solid var(--ink); transform:rotate(45deg) }
+  h1 { font:400 54px/1.12 "Young Serif",serif; margin:16px 0 18px; max-width:880px }
+  h1 em { font-style:normal; background:linear-gradient(transparent 62%, var(--kunyit-soft) 62%, var(--kunyit-soft) 92%, transparent 92%) }
+  p.lede { font-size:21px; line-height:1.5; color:var(--ink2); max-width:820px }
+  .flow { margin-top:40px; display:grid; grid-template-columns: repeat(3, 1fr); gap:24px }
+  .step { background:var(--leaf); border:2px solid var(--ink); border-radius:6px; box-shadow:5px 5px 0 var(--soga); min-height:340px; display:flex; flex-direction:column }
+  .head { position:relative; padding:14px 18px 14px 50px; background:var(--leaf2); border-bottom:1.5px solid var(--ink); border-radius:4px 4px 0 0; font:600 13px "IBM Plex Mono",monospace; letter-spacing:.12em }
+  .head::before { content:''; position:absolute; left:0; top:50%; width:34px; height:16px; margin-top:-8px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='16'%3E%3Cpath d='M0 11.5c4 0 7-1 10.5-3.5M10.5 8c3-5 10-5 13 0' fill='none' stroke='%237B4A26' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='10.5' cy='8' r='3.4' fill='%23F5EDDC' stroke='%23231E19' stroke-width='1.6'/%3E%3Ccircle cx='23.5' cy='8' r='3.4' fill='%23F5EDDC' stroke='%23231E19' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat }
+  .body { padding:20px 22px 24px; display:flex; flex-direction:column; gap:12px; flex:1 }
+  .step h2 { font:400 26px/1.2 "Young Serif",serif }
+  .step p { font-size:16.5px; line-height:1.5; color:var(--ink2) }
+  .sign { margin-top:auto; border:3px solid var(--ink); background:#F3EEE2; padding:14px 10px; text-align:center; font:600 25px "Hanken Grotesk",sans-serif; letter-spacing:.08em }
+  .sign small { display:block; font-size:14px; letter-spacing:.02em; font-weight:400; color:var(--ink2); margin-top:4px }
+  .code { margin-top:auto; font:500 14px/1.9 "IBM Plex Mono",monospace; border-top:1px dashed var(--line); padding-top:12px }
+  .code span { color:var(--wedel) } .code b { color:var(--pasti); font-weight:500 }
+  .aksara { margin-top:auto; align-self:flex-start; font:500 30px/1.7 "Noto Sans Javanese",sans-serif; background:var(--leaf); border:2px solid var(--ink); border-radius:5px; box-shadow:4px 4px 0 var(--soga); padding:2px 16px }
+  .phone { align-self:center; width:380px; height:772px; border:12px solid var(--ink); border-radius:44px; overflow:hidden; background:var(--ink); box-shadow:10px 10px 0 var(--soga) }
   .phone img { width:100%; display:block }
-  .foot { position:absolute; left:72px; bottom:44px; font:500 13px "IBM Plex Mono",monospace; color:var(--muted); letter-spacing:.08em }
+  .foot { position:absolute; left:72px; bottom:40px; font:500 13px "IBM Plex Mono",monospace; color:var(--soga); letter-spacing:.1em }
 </style></head>
 <body>
+  <svg class="doodle" width="1600" height="900" aria-hidden="true">
+    <defs><pattern id="d" width="360" height="300" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.15">
+        <g transform="translate(62 66) rotate(45)"><ellipse cy="-16" rx="8.5" ry="14.5"/><ellipse cy="16" rx="8.5" ry="14.5"/><ellipse cx="-16" rx="14.5" ry="8.5"/><ellipse cx="16" rx="14.5" ry="8.5"/></g>
+        <g transform="translate(262 222) rotate(45) scale(.78)"><ellipse cy="-16" rx="8.5" ry="14.5"/><ellipse cy="16" rx="8.5" ry="14.5"/><ellipse cx="-16" rx="14.5" ry="8.5"/><ellipse cx="16" rx="14.5" ry="8.5"/></g>
+      </g>
+      <g fill="currentColor" fill-opacity="0.1" font-family="Noto Sans Javanese"><text x="214" y="92" font-size="34">ꦲ</text><text x="86" y="232" font-size="30">ꦤ</text><text x="318" y="138" font-size="26">ꦫ</text></g>
+    </pattern></defs>
+    <rect width="1600" height="900" fill="url(#d)"/>
+  </svg>
   <section>
     <div class="eyebrow">Kamera · di ponsel, tanpa server</div>
-    <h1>Arahkan kamera ke tulisan Latin, aksaranya muncul di atasnya.</h1>
-    <p class="lede">Petugas lapangan memotret papan lama. Nawala membaca hurufnya di perangkat, menulis ulang dalam aksara Jawa, Sunda, atau Bali, lalu menempelkannya tepat di posisi teks aslinya.</p>
+    <h1>Arahkan ke papan, aksaranya <em>menempel</em> di atasnya.</h1>
+    <p class="lede">Potret papan toko lama. Nawala membaca hurufnya di perangkat, menulis ulang dalam aksara Jawa, Sunda, atau Bali, lalu menempelkannya tepat di posisi tulisan aslinya.</p>
     <div class="flow">
-      <div class="step"><div class="num">01 · BACA</div><h2>OCR di perangkat</h2><p>Satu bingkai tiap 0,7 detik dibaca Tesseract di Web Worker. Foto tidak pernah dikirim.</p>
-        <div class="sign">TOKO ROTI SARI<small>Jalan Mawar 12</small></div></div>
-      <div class="step"><div class="num">02 · TULIS</div><h2>Mesin aturan Rust</h2><p>Teks tiap baris masuk ke inti Nawala yang dikompilasi ke WebAssembly, dengan aturan dari pedoman resmi.</p>
-        <div class="code"><span>transliterate</span>("Toko Roti Sari")<br>pedoman: Aksara Jawa 1996<br>keyakinan: <span>pasti</span></div></div>
-      <div class="step"><div class="num">03 · TEMPEL</div><h2>Aksara di atas teks</h2><p>Hasilnya digambar di posisi baris aslinya. Ketuk satu baris untuk membukanya di Tulis atau mengirimnya ke proyek Papan.</p>
-        <div class="aksara">ꦠꦺꦴꦏꦺꦴꦫꦺꦴꦠꦶꦱꦫꦶ</div></div>
+      <div class="step"><div class="head">01 · BACA</div><div class="body"><h2>OCR di perangkat</h2><p>Satu bingkai tiap 0,7 detik dibaca Tesseract di Web Worker. Foto tidak pernah dikirim.</p>
+        <div class="sign">TOKO ROTI SARI<small>Jalan Mawar 12</small></div></div></div>
+      <div class="step"><div class="head">02 · TULIS</div><div class="body"><h2>Mesin aturan Rust</h2><p>Tiap baris masuk ke inti Nawala yang dikompilasi ke WebAssembly, dengan aturan dari pedoman resmi.</p>
+        <div class="code"><span>transliterate</span>("Toko Roti Sari")<br>pedoman: Aksara Jawa 1996<br>keyakinan: <b>pasti</b></div></div></div>
+      <div class="step"><div class="head">03 · TEMPEL</div><div class="body"><h2>Stiker lontar</h2><p>Hasilnya ditempel di posisi baris aslinya. Ketuk satu baris untuk membukanya di Tulis.</p>
+        <div class="aksara">ꦠꦺꦴꦏꦺꦴꦫꦺꦴꦠꦶꦱꦫꦶ</div></div></div>
     </div>
   </section>
   <div class="phone"><img src="../../showcase/mobile-kamera.png" alt=""></div>

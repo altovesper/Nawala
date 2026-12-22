@@ -51,9 +51,9 @@ export function periksaView(): { el: HTMLElement; focus: () => void } {
       h(
         'div',
         {},
-        h('span', { class: 'eyebrow' }, 'Periksa'),
-        h('h1', {}, 'Periksa tulisan aksara yang sudah ada.'),
-        h('p', { class: 'lede' }, 'Untuk guru dan penyuluh: tempel teks aksara, lalu dapatkan daftar kesalahan dengan kode aturan, alasan, dan usulan perbaikan. Perbaikan aman tidak mengubah bunyi teks.'),
+        h('span', { class: 'eyebrow' }, 'Periksa · cek kaidah'),
+        h('h1', {}, 'Tempel aksaranya, kita cari yang ', h('em', {}, 'keliru'), '.'),
+        h('p', { class: 'lede' }, 'Buat guru dan penyuluh. Setiap kesalahan disorot di teks, lengkap dengan kode aturan, alasannya, dan usulan perbaikan. Perbaikan aman tidak mengubah bunyi.'),
       ),
     ),
     h('div', { class: 'toolbar' }, picker, note),
@@ -85,7 +85,7 @@ export function periksaView(): { el: HTMLElement; focus: () => void } {
       undo
         ? h(
             'span',
-            { style: 'display:inline-flex;align-items:center;gap:8px' },
+            { class: 'undo-line' },
             h('span', { class: 'status-pasti' }, `${fmt(undo.count)} perbaikan diterapkan.`),
             h('button', { class: 'btn btn-quiet', type: 'button', onclick: restore }, icon(Undo2, 16), 'Urungkan'),
           )
@@ -111,8 +111,8 @@ export function periksaView(): { el: HTMLElement; focus: () => void } {
             'div',
             { class: 'state is-error', role: 'alert' },
             icon(CircleAlert, 28),
-            h('h2', {}, 'Pemeriksa tidak bisa berjalan'),
-            h('p', {}, `Mesin aksara mengembalikan galat: ${errorText}. Muat ulang halaman; jika tetap gagal, coba browser lain.`),
+            h('h2', {}, 'Pemeriksanya belum mau jalan'),
+            h('p', {}, `Mesin aksara menjawab: ${errorText}. Muat ulang halaman; kalau tetap gagal, coba browser lain.`),
             h('div', { class: 'state-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => location.reload() }, icon(RefreshCw, 16), 'Muat ulang')),
           ),
         ),
@@ -129,9 +129,9 @@ export function periksaView(): { el: HTMLElement; focus: () => void } {
             { class: 'state' },
             icon(ListChecks, 28),
             h('h2', {}, 'Temuannya muncul di sini'),
-            h('p', {}, `Tempel teks ${script.label.toLowerCase()} di sebelah kiri. Setiap kesalahan disorot di teks, lengkap dengan kode aturan, alasan, dan perbaikannya.`),
+            h('p', {}, `Tempel teks ${script.label.toLowerCase()} di kolom kiri. Kesalahannya disorot di teks, lengkap dengan alasan dan perbaikannya.`),
             script.id === 'jawa'
-              ? h('div', { class: 'state-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => setText(SAMPLE_JAWA) }, 'Pakai contoh yang salah tulis'))
+              ? h('div', { class: 'state-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => setText(SAMPLE_JAWA) }, 'Tempel contoh yang salah tulis'))
               : null,
           ),
         ),
@@ -147,8 +147,8 @@ export function periksaView(): { el: HTMLElement; focus: () => void } {
             'div',
             { class: 'state' },
             icon(Check, 28),
-            h('h2', {}, 'Tidak ada kesalahan yang ditemukan'),
-            h('p', {}, `Teks ini sesuai dengan kaidah ${script.label} yang diperiksa Nawala. Untuk papan resmi, tinjauan penyuluh bahasa tetap disarankan.`),
+            h('h2', {}, 'Bersih, tidak ada yang keliru'),
+            h('p', {}, `Teks ini sesuai kaidah ${script.label} yang diperiksa Nawala. Untuk papan resmi, tetap minta penyuluh bahasa meninjau.`),
           ),
         ),
       );
@@ -192,7 +192,7 @@ export function periksaView(): { el: HTMLElement; focus: () => void } {
       outPanel,
       head(h('span', { class: 'status status-salah' }, `${fmt(findings.length)} temuan${safe ? `, ${fmt(safe)} bisa diperbaiki otomatis` : ''}`)),
       h('table', { class: 'table findings' }, h('tbody', {}, rows)),
-      h('div', { style: 'flex:1' }),
+      h('div', { class: 'fill' }),
       pages > 1 ? footer : null,
     );
     linker?.refresh();

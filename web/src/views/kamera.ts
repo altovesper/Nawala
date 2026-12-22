@@ -52,9 +52,9 @@ export function kameraView(open: (text: string) => void): { el: HTMLElement; ent
       h(
         'div',
         {},
-        h('span', { class: 'eyebrow' }, 'Kamera'),
-        h('h1', {}, 'Arahkan ke tulisan, aksaranya menempel di atasnya.'),
-        h('p', { class: 'lede' }, 'Untuk petugas lapangan: potret papan toko atau nama jalan, lihat aksaranya langsung di layar, lalu ketuk satu baris untuk membukanya di Tulis. Gambar dan teks tidak pernah meninggalkan perangkat.'),
+        h('span', { class: 'eyebrow' }, 'Kamera · di ponsel'),
+        h('h1', {}, 'Arahkan ke papan, aksaranya ', h('em', {}, 'menempel'), '.'),
+        h('p', { class: 'lede' }, 'Potret papan toko atau nama jalan. Aksaranya ditempel tepat di atas tulisan Latin, lalu ketuk satu baris untuk membukanya di Tulis. Foto tidak pernah keluar dari perangkatmu.'),
       ),
     ),
     h('div', { class: 'camera' }, h('div', {}, stage, h('div', { class: 'camera-actions' }, startBtn, uploadBtn, file)), listPanel),
@@ -97,17 +97,43 @@ export function kameraView(open: (text: string) => void): { el: HTMLElement; ent
         ctx.font = `${size}px ${font}`;
       }
       const textW = ctx.measureText(line.aksara.text).width;
-      const boxW = Math.max(w, textW + size * 0.6);
-      const bx = x + w / 2 - boxW / 2;
+      // A little lontar sticker: leaf fill, ink edge, soga shadow and two
+      // string holes. Opaque so it reads on any photo behind it.
       const pad = bh * 0.18;
-      ctx.fillStyle = 'rgba(255, 253, 248, 0.94)';
-      ctx.fillRect(bx, y - pad, boxW, bh + pad * 2);
-      ctx.strokeStyle = line.aksara.confidence === 'pasti' ? '#1F4E79' : '#9A6400';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash(line.aksara.confidence === 'pasti' ? [] : [5, 4]);
-      ctx.strokeRect(bx + 0.75, y - pad + 0.75, boxW - 1.5, bh + pad * 2 - 1.5);
+      const top = y - pad;
+      const tall = bh + pad * 2;
+      const holes = tall * 0.42;
+      const boxW = Math.max(w, textW + size * 0.6 + holes * 2);
+      const bx = x + w / 2 - boxW / 2;
+      const radius = Math.min(6, tall * 0.14);
+      const off = Math.max(3, Math.min(6, tall * 0.08));
+      const pasti = line.aksara.confidence === 'pasti';
+      ctx.fillStyle = '#7B4A26';
+      ctx.beginPath();
+      ctx.roundRect(bx + off, top + off, boxW, tall, radius);
+      ctx.fill();
+      ctx.fillStyle = '#FBF5E6';
+      ctx.beginPath();
+      ctx.roundRect(bx, top, boxW, tall, radius);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = pasti ? '#231E19' : '#8C5A00';
+      ctx.setLineDash(pasti ? [] : [6, 4]);
+      ctx.beginPath();
+      ctx.roundRect(bx + 1, top + 1, boxW - 2, tall - 2, Math.max(0, radius - 1));
+      ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#1E2433';
+      const hole = Math.max(2, Math.min(4, tall * 0.06));
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#231E19';
+      ctx.fillStyle = '#7B4A26';
+      for (const hx of [bx + holes * 0.38, bx + holes * 0.38 + hole * 3]) {
+        ctx.beginPath();
+        ctx.arc(hx, top + tall / 2, hole, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#231E19';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(line.aksara.text, x + w / 2, y + bh / 2);
@@ -213,7 +239,7 @@ export function kameraView(open: (text: string) => void): { el: HTMLElement; ent
             : 'Setiap baris Latin yang terbaca muncul di sini bersama aksaranya. Ketuk satu baris untuk membukanya di Tulis dan memilih bunyi e.';
       fill(listPanel,
         head,
-        h('div', { class: 'panel-body' }, h('div', { class: 'state', style: 'min-height:200px' }, icon(hint === 'dark' ? SunDim : Camera, 28), h('h2', {}, hint === 'loading' ? 'Menyiapkan pembaca tulisan' : 'Belum ada baris'), h('p', {}, text))),
+        h('div', { class: 'panel-body' }, h('div', { class: 'state' }, icon(hint === 'dark' ? SunDim : Camera, 28), h('h2', {}, hint === 'loading' ? 'Menyiapkan pembaca tulisan' : 'Belum ada baris'), h('p', {}, text))),
       );
       return;
     }
@@ -242,7 +268,7 @@ export function kameraView(open: (text: string) => void): { el: HTMLElement; ent
                   'span',
                   { class: 'line-latin' },
                   l.text,
-                  l.aksara?.confidence === 'perlu_cek' ? h('span', { class: 'status-cek', style: 'font-family:var(--sans);font-weight:600' }, ' · perlu cek') : null,
+                  l.aksara?.confidence === 'perlu_cek' ? h('span', { class: 'status-cek line-cek' }, ' · perlu cek') : null,
                 ),
               ),
               h('td', {}, h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => open(l.text), 'aria-label': `Buka “${l.text}” di Tulis` }, 'Tulis', icon(ArrowUpRight, 16))),
@@ -250,7 +276,7 @@ export function kameraView(open: (text: string) => void): { el: HTMLElement; ent
           ),
         ),
       ),
-      h('div', { style: 'flex:1' }),
+      h('div', { class: 'fill' }),
       pages > 1 ? footer : null,
     );
   }

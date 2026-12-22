@@ -34,7 +34,7 @@ export function bacaView(): { el: HTMLElement; focus: () => void } {
       { class: 'panel', 'aria-label': 'Aksara' },
       h('div', { class: 'panel-head' }, inLabel, count),
       h('div', { class: 'panel-body' }, editor.el),
-      h('div', { class: 'panel-foot' }, h('span', {}, 'Teks dari papan lama, dokumen, atau hasil salin dari Tulis.')),
+      h('div', { class: 'panel-foot' }, h('span', {}, 'Dari papan lama, dokumen, atau hasil salin dari Tulis.')),
     ),
     h(
       'section',
@@ -54,9 +54,9 @@ export function bacaView(): { el: HTMLElement; focus: () => void } {
       h(
         'div',
         {},
-        h('span', { class: 'eyebrow' }, 'Baca'),
-        h('h1', {}, 'Tempel aksara, baca Latinnya.'),
-        h('p', { class: 'lede' }, 'Untuk memastikan isi papan lama sebelum diganti, atau membaca ulang hasil Tulis. Setiap suku kata tetap tersambung ke aksaranya.'),
+        h('span', { class: 'eyebrow' }, 'Baca · aksara ke Latin'),
+        h('h1', {}, 'Tempel aksara, ', h('em', {}, 'baca'), ' Latinnya.'),
+        h('p', { class: 'lede' }, 'Penasaran isi papan lama sebelum diganti? Tempel aksaranya di sini. Setiap suku kata tetap tersambung ke Latinnya.'),
       ),
     ),
     h('div', { class: 'toolbar' }, picker, note),
@@ -82,7 +82,7 @@ export function bacaView(): { el: HTMLElement; focus: () => void } {
     count.textContent = `${fmt([...editor.value].length)} karakter`;
     if (state === 'loading') {
       fill(outBody, h('div', { class: 'skeleton', 'aria-label': 'Memuat mesin aksara' }, h('span'), h('span'), h('span')));
-      fill(outFoot, h('span', {}, 'Memuat mesin aksara di perangkat…'));
+      fill(outFoot, h('span', {}, 'Menyiapkan mesin aksara di perangkatmu…'));
       return;
     }
     if (state === 'error') {
@@ -92,7 +92,7 @@ export function bacaView(): { el: HTMLElement; focus: () => void } {
           { class: 'state is-error', role: 'alert' },
           icon(CircleAlert, 28),
           h('h2', {}, 'Teks ini belum bisa dibaca'),
-          h('p', {}, `Mesin aksara mengembalikan galat: ${errorText}. Periksa aksara yang dipilih di atas, atau muat ulang halaman.`),
+          h('p', {}, `Mesin aksara menjawab: ${errorText}. Cek lagi aksara yang dipilih di atas, atau muat ulang halaman.`),
           h('div', { class: 'state-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => location.reload() }, icon(RefreshCw, 16), 'Muat ulang')),
         ),
       );
@@ -106,20 +106,20 @@ export function bacaView(): { el: HTMLElement; focus: () => void } {
           { class: 'state' },
           icon(BookOpen, 28),
           h('h2', {}, 'Latinnya muncul di sini'),
-          h('p', {}, `Tempel teks ${script.label.toLowerCase()} di sebelah kiri. Tidak punya contoh? Pakai hasil Tulis untuk “Toko Roti Sari”.`),
-          h('div', { class: 'state-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => void sample() }, 'Pakai contoh')),
+          h('p', {}, `Tempel teks ${script.label.toLowerCase()} di kolom aksara. Belum punya? Pakai hasil Tulis untuk “Toko Roti Sari”.`),
+          h('div', { class: 'state-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => void sample() }, 'Tempel contoh “Toko Roti Sari”')),
         ),
       );
       fill(outFoot, );
       return;
     }
-    const out = h('div', { class: 'echo', style: 'font:400 24px/1.8 var(--sans);color:var(--ink);margin:0' });
+    const out = h('div', { class: 'reading' });
     out.append(segmentSpans(result.text, result.segments, 'latin'));
     fill(outBody, out);
     const unread = [...editor.value].length > 0 && result.segments.length === 0;
     fill(outFoot,
       unread
-        ? h('span', { class: 'status status-cek' }, 'Tidak ada aksara yang dikenali. Pastikan teksnya memang aksara yang dipilih.')
+        ? h('span', { class: 'status status-cek' }, 'Belum ada aksara yang dikenali. Pastikan teksnya memang aksara yang dipilih.')
         : h('span', {}, 'Pepet dibaca e, taling dibaca é. Huruf kapital tidak dipulihkan.'),
       h('span', { class: 'mono' }, `${fmt(result.segments.length)} suku kata`),
     );

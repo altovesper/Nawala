@@ -1,4 +1,4 @@
-import '@fontsource/source-serif-4/latin-600.css';
+import '@fontsource/young-serif/latin-400.css';
 import '@fontsource/hanken-grotesk/latin-400.css';
 import '@fontsource/hanken-grotesk/latin-500.css';
 import '@fontsource/hanken-grotesk/latin-600.css';
@@ -12,6 +12,7 @@ import './styles.css';
 import { BookMarked, BookOpen, Camera, PenLine, SpellCheck, WifiOff, type IconNode } from 'lucide';
 import { engineReady } from './engine';
 import { h, icon } from './dom';
+import { backdrop } from './backdrop';
 import { refreshScripts, setAvailable } from './scripts';
 import { bacaView } from './views/baca';
 import { kameraView } from './views/kamera';
@@ -55,11 +56,11 @@ const views: Record<Route, HTMLElement> = {
 };
 const focusers: Partial<Record<Route, () => void>> = { tulis: tulis.focus, baca: baca.focus, periksa: periksa.focus };
 
-const mark = h('img', { class: 'brand-mark', src: './logo.svg', alt: '', width: 36, height: 36 });
+const mark = h('img', { class: 'brand-mark', src: './logo.svg', alt: '', width: 40, height: 40 });
 mark.addEventListener('error', () => mark.remove());
 
 const engineLine = h('span', { class: 'mono' }, 'inti memuat…');
-const offline = h('span', { class: 'offline-note', hidden: true }, icon(WifiOff, 14), 'Luring. Semua tetap jalan di perangkat.');
+const offline = h('span', { class: 'offline-note', hidden: true }, icon(WifiOff, 14), 'Luring, tetap jalan di perangkat.');
 
 const nav = h('nav', { class: 'nav', 'aria-label': 'Bagian' });
 const tabbar = h('nav', { class: 'tabbar', 'aria-label': 'Bagian' });
@@ -73,6 +74,7 @@ const main = h('main', { class: 'main', id: 'main' }, ...Object.values(views));
 const shell = h(
   'div',
   { class: 'shell' },
+  backdrop(),
   h(
     'header',
     { class: 'topbar' },
@@ -107,7 +109,7 @@ const shell = h(
       'div',
       { class: 'footer-inner' },
       h('span', { class: 'scripta-tile', role: 'img', 'aria-label': 'SCRIPTA Team' }, h('img', { src: './scripta-logo.png', alt: '', width: 23, height: 23 })),
-      h('span', {}, 'Nawala adalah proyek SCRIPTA Team. Teks dan gambar diproses di perangkat, tidak dikirim ke server.'),
+      h('span', {}, 'Proyek SCRIPTA Team. Teks dan fotomu diproses di perangkat ini, tidak dikirim ke mana-mana.'),
       h('a', { class: 'footer-right', href: 'https://scripta.web.id', rel: 'noopener' }, 'scripta.web.id'),
     ),
   ),
