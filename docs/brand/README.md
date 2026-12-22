@@ -14,7 +14,7 @@
 
 The mark is a **kawung**: four petals around a centre, one of the oldest Javanese batik patterns, found on temple reliefs from the 9th century. Each petal carries its seed line. In Nawala the four petals stand for the four directions the engine works in (Latin to aksara, aksara to Latin, checking, rendering) and the gold diamond in the middle is the one shared core. Petals are cream on accent blue so the mark still reads at 16 px.
 
-The lockup sets the name twice: *Nawala* in Source Serif 4 and **ꦤꦮꦭ** (na-wa-la) in aksara Jawa, written by Nawala's own engine. The eyebrow "NUSANTARA SCRIPT ENGINE" is IBM Plex Mono, as in every label in the app.
+The lockup sets the name twice: *Nawala* in Young Serif and **ꦤꦮꦭ** (na-wa-la) in aksara Jawa, written by Nawala's own engine. The eyebrow "NUSANTARA SCRIPT ENGINE" is IBM Plex Mono, as in every label in the app.
 
 ## Colours
 
@@ -28,4 +28,4 @@ The lockup sets the name twice: *Nawala* in Source Serif 4 and **ꦤꦮꦭ** (na
 
 ## Fonts and licences
 
-The lockups embed subsets of Source Serif 4, Noto Sans Javanese and IBM Plex Mono as WOFF2 data, all under the SIL Open Font License 1.1 (taken from the `@fontsource` packages). The kawung pattern is a traditional motif in the public domain; the drawing here is original.
+The lockups embed subsets of Young Serif, Noto Sans Javanese and IBM Plex Mono as WOFF2 data, all under the SIL Open Font License 1.1 (taken from the `@fontsource` packages). The kawung pattern is a traditional motif in the public domain; the drawing here is original.

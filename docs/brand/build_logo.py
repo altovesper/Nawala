@@ -1,6 +1,6 @@
 # Rebuilds the Nawala marks and lockups.
 # Usage: python build_logo.py <path to node_modules/@fontsource> <output dir>
-# Needs @fontsource/source-serif-4, @fontsource/noto-sans-javanese and
+# Needs @fontsource/young-serif, @fontsource/noto-sans-javanese and
 # @fontsource/ibm-plex-mono installed; their latin/javanese subsets are
 # embedded in the lockups so the SVGs render the same everywhere.
 import base64, os, sys, math
@@ -37,19 +37,19 @@ open(f"{OUT}/mark-light.svg","w",encoding="utf-8").write(svg(64,64,f'<rect width
 open(f"{OUT}/app-icon.svg","w",encoding="utf-8").write(svg(512,512,tile(512,ACC,BG,ACC,GOLD,0),"Nawala"))
 
 fonts = f'''<defs><style>
-    @font-face {{ font-family: "NawalaSerif"; font-weight: 600; src: url(data:font/woff2;base64,{b64("source-serif-4/files/source-serif-4-latin-600-normal.woff2")}) format("woff2"); }}
+    @font-face {{ font-family: "NawalaSerif"; font-weight: 400; src: url(data:font/woff2;base64,{b64("young-serif/files/young-serif-latin-400-normal.woff2")}) format("woff2"); }}
     @font-face {{ font-family: "NawalaJawa"; font-weight: 500; src: url(data:font/woff2;base64,{b64("noto-sans-javanese/files/noto-sans-javanese-javanese-500-normal.woff2")}) format("woff2"); }}
     @font-face {{ font-family: "NawalaMono"; font-weight: 500; src: url(data:font/woff2;base64,{b64("ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")}) format("woff2"); }}
   </style></defs>
   '''
-def lockup(bgfill, textc, sub, w=560, h=160):
+def lockup(bgfill, textc, sub, w=580, h=160):
     m = 112
     body = (f'<rect width="{w}" height="{h}" fill="{bgfill}"/>\n  ' if bgfill else '') + \
         f'<g transform="translate(24 24)">{tile(m,ACC,BG,ACC,GOLD,6)}</g>\n  ' + \
         f'<text x="160" y="62" font-family="NawalaMono, IBM Plex Mono, monospace" font-weight="500" font-size="12" letter-spacing="2.4" fill="{sub}">NUSANTARA SCRIPT ENGINE</text>\n  ' + \
-        f'<text x="157" y="112" font-family="NawalaSerif, Source Serif 4, Georgia, serif" font-weight="600" font-size="54" fill="{textc}">Nawala</text>\n  ' + \
-        f'<text x="352" y="112" font-family="NawalaJawa, Noto Sans Javanese, sans-serif" font-weight="500" font-size="40" fill="{ACC if not bgfill or bgfill!=INK else BG}">\uA9A4\uA9AE\uA9AD</text>\n  ' + \
-        f'<line x1="160" y1="128" x2="536" y2="128" stroke="{sub}" stroke-opacity="0.35" stroke-width="1"/>'
+        f'<text x="158" y="110" font-family="NawalaSerif, Young Serif, Georgia, serif" font-weight="400" font-size="48" fill="{textc}">Nawala</text>\n  ' + \
+        f'<text x="366" y="110" font-family="NawalaJawa, Noto Sans Javanese, sans-serif" font-weight="500" font-size="40" fill="{ACC if not bgfill or bgfill!=INK else BG}">\uA9A4\uA9AE\uA9AD</text>\n  ' + \
+        f'<line x1="160" y1="128" x2="556" y2="128" stroke="{sub}" stroke-opacity="0.35" stroke-width="1"/>'
     return svg(w,h,body,"Nawala, Nusantara Script Engine",fonts)
 open(f"{OUT}/lockup.svg","w",encoding="utf-8").write(lockup(None, INK, "#5A6070"))
 open(f"{OUT}/lockup-dark.svg","w",encoding="utf-8").write(lockup(INK, BG, "#C9C2B2"))
