@@ -18,3 +18,7 @@ Thumbs.db
 
 # Local tool state
 .claude/
+
+# Local working notes
+AGENTS.md
+CLAUDE.md

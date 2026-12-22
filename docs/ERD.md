@@ -1,6 +1,6 @@
 # ERD Nawala
 
-Model data aplikasi Papan (`crates/nawala-api`), dengan Postgres 19 dan konvensi di `../../AGENTS.md` bagian 8. Mesin inti tidak menyimpan apa pun; hanya aplikasi Papan yang memakai basis data.
+Model data aplikasi Papan (`crates/nawala-api`), dengan Postgres 19: kunci UUID v7, `created_at` di setiap tabel, status sebagai enum dengan tabel `*_events`, dan Row-Level Security per organisasi. Mesin inti tidak menyimpan apa pun; hanya aplikasi Papan yang memakai basis data.
 
 ```mermaid
 erDiagram
