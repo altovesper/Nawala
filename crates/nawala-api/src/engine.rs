@@ -1,8 +1,7 @@
 //! The only place that talks to `nawala_core`.
 //!
 //! Handlers work with database types; this module turns them into core
-//! options and back. When the core gains Sunda, Bali and `check()`, only this
-//! file changes.
+//! options and back, so a change in the core touches only this file.
 
 use std::ops::Range;
 
@@ -10,30 +9,12 @@ use nawala_core::{ChoiceKind, Confidence, EVowel, Options, Spacing};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
-use crate::models::{AmbiguityKind, FindingSeverity, Script, SignConfidence};
+use crate::models::{AmbiguityKind, FindingSeverity, Script, SignConfidence, SignKind};
 
 /// Rule file per script, hashed into `rule_sets.checksum`.
 const JAWA_RULES: &str = include_str!("../../nawala-core/rules/jawa.toml");
-
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-pub enum EngineError {
-    #[error("script {0:?} is not supported by this core yet")]
-    Unsupported(Script),
-}
-
-impl EngineError {
-    /// Message for the API error body.
-    #[must_use]
-    pub fn pesan(&self) -> String {
-        match self {
-            Self::Unsupported(script) => format!(
-                "Aksara {} belum didukung oleh mesin Nawala versi {}.",
-                script.label(),
-                nawala_core::VERSION
-            ),
-        }
-    }
-}
+const SUNDA_RULES: &str = include_str!("../../nawala-core/rules/sunda.toml");
+const BALI_RULES: &str = include_str!("../../nawala-core/rules/bali.toml");
 
 /// The rule set a result was written with.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -87,17 +68,19 @@ pub struct Decision {
     pub chosen: String,
 }
 
-fn core_script(script: Script) -> Result<nawala_core::Script, EngineError> {
+fn core_script(script: Script) -> nawala_core::Script {
     match script {
-        Script::Jawa => Ok(nawala_core::Script::Jawa),
-        Script::Sunda | Script::Bali => Err(EngineError::Unsupported(script)),
+        Script::Jawa => nawala_core::Script::Jawa,
+        Script::Sunda => nawala_core::Script::Sunda,
+        Script::Bali => nawala_core::Script::Bali,
     }
 }
 
-fn rules_source(script: Script) -> Result<&'static str, EngineError> {
+fn rules_source(script: Script) -> &'static str {
     match script {
-        Script::Jawa => Ok(JAWA_RULES),
-        Script::Sunda | Script::Bali => Err(EngineError::Unsupported(script)),
+        Script::Jawa => JAWA_RULES,
+        Script::Sunda => SUNDA_RULES,
+        Script::Bali => BALI_RULES,
     }
 }
 
@@ -126,12 +109,9 @@ pub fn alternatives(kind: AmbiguityKind) -> &'static [&'static str] {
 }
 
 /// Rule set used for `script` by this build.
-///
-/// # Errors
-/// When the core does not support the script yet.
-pub fn rule_info(script: Script) -> Result<RuleInfo, EngineError> {
-    let source = rules_source(script)?;
-    let digest = Sha256::digest(source.as_bytes());
+#[must_use]
+pub fn rule_info(script: Script) -> RuleInfo {
+    let digest = Sha256::digest(rules_source(script).as_bytes());
     let checksum = digest.iter().fold(String::with_capacity(64), |mut s, b| {
         use std::fmt::Write;
         let _ = write!(s, "{b:02x}");
@@ -141,35 +121,30 @@ pub fn rule_info(script: Script) -> Result<RuleInfo, EngineError> {
     let guideline = nawala_core::transliterate(
         "",
         &Options {
-            script: core_script(script)?,
+            script: core_script(script),
             ..Options::default()
         },
     )
     .guideline;
-    Ok(RuleInfo {
+    RuleInfo {
         script,
         version: nawala_core::VERSION.to_owned(),
         guideline,
         checksum,
-    })
+    }
 }
 
-/// Latin to aksara for a sign, applying earlier decisions.
-///
-/// # Errors
-/// When the core does not support the script yet.
-pub fn transliterate(
-    script: Script,
-    latin: &str,
-    decisions: &[Decision],
-) -> Result<EngineOutput, EngineError> {
+/// Latin to aksara for a sign, applying earlier decisions, then the checker
+/// on the result.
+#[must_use]
+pub fn transliterate(script: Script, latin: &str, decisions: &[Decision]) -> EngineOutput {
     let e_choices = decisions
         .iter()
         .filter(|d| d.kind == AmbiguityKind::VokalE)
         .filter_map(|d| e_vowel_from(&d.chosen).map(|e| (d.at, e)))
         .collect();
     let options = Options {
-        script: core_script(script)?,
+        script: core_script(script),
         // Signs keep word spaces so the Latin line and the aksara line align.
         spacing: Spacing::Keep,
         e_choices,
@@ -198,30 +173,65 @@ pub fn transliterate(
             aksara: [s.aksara.start, s.aksara.end],
         })
         .collect();
-    let findings = check(script, &out.text)?;
+    let findings = check(script, &out.text);
     let confidence = match out.confidence {
         Confidence::Pasti => SignConfidence::Pasti,
         Confidence::PerluCek => SignConfidence::PerluCek,
     };
-    Ok(EngineOutput {
+    EngineOutput {
         aksara: out.text,
         origin_map,
         choices,
         findings,
         confidence,
-    })
+    }
 }
 
-/// Checker findings for aksara text.
-///
-/// The core's checker is not merged yet, so this reports nothing; the
-/// storage, the "siap" rule and the API shape are already in place.
-///
-/// # Errors
-/// When the core does not support the script yet.
-pub fn check(script: Script, _aksara: &str) -> Result<Vec<EngineFinding>, EngineError> {
-    core_script(script)?;
-    Ok(Vec::new())
+/// Replaces the engine's aksara with an approved glossary spelling. The
+/// origin map no longer applies, and the checker runs on the new text.
+pub fn apply_glossary(script: Script, out: &mut EngineOutput, aksara: &str) {
+    if out.aksara != aksara {
+        aksara.clone_into(&mut out.aksara);
+        out.origin_map.clear();
+        out.findings = check(script, aksara);
+    }
+}
+
+/// Checker findings for aksara text. Every finding from the core breaks a
+/// guideline rule, so it is stored as `salah` and keeps the sign out of
+/// "siap"; `saran` stays free for advisory rules the core may add.
+#[must_use]
+pub fn check(script: Script, aksara: &str) -> Vec<EngineFinding> {
+    nawala_core::check(aksara, core_script(script))
+        .into_iter()
+        .map(|f| EngineFinding {
+            severity: FindingSeverity::Salah,
+            rule_code: f.code,
+            aksara: f.range,
+            message: f.message,
+            fix: f.fix.map(|fix| fix.replacement),
+        })
+        .collect()
+}
+
+/// Signboard preview: aksara above Latin, as SVG, at the board size of the
+/// sign's kind.
+#[must_use]
+pub fn render_svg(script: Script, kind: SignKind, latin: &str, aksara: &str) -> String {
+    let kind = match kind {
+        SignKind::Kantor | SignKind::Fasilitas => nawala_render::SignKind::Kantor,
+        SignKind::Usaha => nawala_render::SignKind::Toko,
+        SignKind::Jalan => nawala_render::SignKind::Jalan,
+    };
+    nawala_render::render(
+        &nawala_render::Sign {
+            latin: latin.to_owned(),
+            aksara: aksara.to_owned(),
+            kind,
+            script: core_script(script),
+        },
+        &nawala_render::Layout::for_kind(kind),
+    )
 }
 
 #[cfg(test)]
@@ -230,7 +240,7 @@ mod tests {
 
     #[test]
     fn plain_e_is_an_open_choice() {
-        let out = transliterate(Script::Jawa, "Kantor Desa", &[]).unwrap();
+        let out = transliterate(Script::Jawa, "Kantor Desa", &[]);
         assert_ne!(out.aksara, "");
         assert_eq!(out.confidence, SignConfidence::PerluCek);
         assert_eq!(out.choices.len(), 1);
@@ -240,43 +250,61 @@ mod tests {
 
     #[test]
     fn decision_changes_the_aksara() {
-        let open = transliterate(Script::Jawa, "Desa", &[]).unwrap();
+        let open = transliterate(Script::Jawa, "Desa", &[]);
         let at = open.choices[0].latin.start;
-        let decided = transliterate(
-            Script::Jawa,
-            "Desa",
-            &[Decision {
-                kind: AmbiguityKind::VokalE,
-                at,
-                chosen: "taling".into(),
-            }],
-        )
-        .unwrap();
+        let decision = Decision {
+            kind: AmbiguityKind::VokalE,
+            at,
+            chosen: "taling".into(),
+        };
+        let decided = transliterate(Script::Jawa, "Desa", &[decision]);
         assert_ne!(open.aksara, decided.aksara);
         assert_eq!(decided.choices[0].chosen, "taling");
     }
 
     #[test]
     fn no_e_means_certain() {
-        let out = transliterate(Script::Jawa, "Pasar Baru", &[]).unwrap();
+        let out = transliterate(Script::Jawa, "Pasar Baru", &[]);
         assert_eq!(out.confidence, SignConfidence::Pasti);
         assert_eq!(out.choices, []);
         assert_ne!(out.origin_map, []);
+        assert_eq!(out.findings, []);
     }
 
     #[test]
-    fn unsupported_script_is_an_error() {
-        assert_eq!(
-            transliterate(Script::Bali, "Pura", &[]),
-            Err(EngineError::Unsupported(Script::Bali))
+    fn every_script_writes() {
+        for script in [Script::Jawa, Script::Sunda, Script::Bali] {
+            let out = transliterate(script, "Pura Desa", &[]);
+            assert_ne!(out.aksara, "", "{script:?}");
+            assert_eq!(rule_info(script).checksum.len(), 64);
+        }
+        assert_ne!(
+            rule_info(Script::Sunda).checksum,
+            rule_info(Script::Bali).checksum
         );
     }
 
     #[test]
+    fn checker_findings_are_mapped() {
+        // Taling typed before its consonant: wrong storage order.
+        let findings = check(Script::Jawa, "\u{A9BA}\u{A98F}");
+        assert_ne!(findings, []);
+        assert!(findings.iter().all(|f| f.rule_code.starts_with("JW-")));
+        assert!(findings.iter().all(|f| f.severity == FindingSeverity::Salah));
+    }
+
+    #[test]
+    fn svg_preview_holds_the_latin_line() {
+        let out = transliterate(Script::Jawa, "Pasar Baru", &[]);
+        let svg = render_svg(Script::Jawa, SignKind::Usaha, "Pasar Baru", &out.aksara);
+        assert!(svg.contains("<svg"));
+        assert!(svg.contains("Pasar Baru"));
+    }
+
+    #[test]
     fn rule_info_is_stable() {
-        let a = rule_info(Script::Jawa).unwrap();
-        assert_eq!(a, rule_info(Script::Jawa).unwrap());
-        assert_eq!(a.checksum.len(), 64);
+        let a = rule_info(Script::Jawa);
+        assert_eq!(a, rule_info(Script::Jawa));
         assert!(a.guideline.contains("1996"));
     }
 }

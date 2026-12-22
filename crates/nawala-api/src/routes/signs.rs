@@ -30,10 +30,6 @@ fn to_i32(n: usize) -> ApiResult<i32> {
     i32::try_from(n).map_err(|_| ApiError::internal())
 }
 
-fn engine_error(err: &engine::EngineError) -> ApiError {
-    ApiError::unprocessable("aksara_belum_didukung", err.pesan())
-}
-
 /// Whether a sign may be "siap": no default choice that needs a person and
 /// no finding that is an error (ERD rule 2).
 fn is_resolved(choices: &[(AmbiguityKind, ChoiceSource)], findings: &[EngineFinding]) -> bool {
@@ -233,7 +229,7 @@ pub async fn upload_signs(
             "Papan hanya bisa ditambahkan saat proyek berstatus Draf.",
         ));
     }
-    let info = engine::rule_info(project.script).map_err(|e| engine_error(&e))?;
+    let info = engine::rule_info(project.script);
     let rule_set = ensure_rule_set(&mut tx, &info).await?;
     let glossary: HashMap<String, String> = sqlx::query!(
         "select latin, aksara from glossary_terms where script = $1",
@@ -254,9 +250,10 @@ pub async fn upload_signs(
     let (mut perlu_cek, mut siap) = (0, 0);
     for row in &rows {
         position += 1;
-        let out = engine::transliterate(project.script, &row.latin, &[]).map_err(|e| engine_error(&e))?;
+        let mut out = engine::transliterate(project.script, &row.latin, &[]);
         let glossary_aksara = glossary.get(&row.latin.to_lowercase());
-        let source = if glossary_aksara.is_some() {
+        let source = if let Some(approved) = glossary_aksara {
+            engine::apply_glossary(project.script, &mut out, approved);
             ChoiceSource::Glosarium
         } else {
             ChoiceSource::Bawaan
@@ -269,7 +266,6 @@ pub async fn upload_signs(
             perlu_cek += 1;
             SignStatus::PerluCek
         };
-        let aksara = glossary_aksara.unwrap_or(&out.aksara);
         let sign_id = sqlx::query_scalar!(
             "insert into signs (org_id, project_id, position, latin, aksara, kind, status,
                                 confidence, rule_set_id, origin_map)
@@ -278,7 +274,7 @@ pub async fn upload_signs(
             id,
             position,
             row.latin,
-            aksara,
+            out.aksara,
             row.kind as SignKind,
             status as SignStatus,
             out.confidence as SignConfidence,
@@ -547,8 +543,8 @@ pub async fn update_sign(
             .await?;
     }
     if let Some(latin) = latin.filter(|l| *l != sign.latin) {
-        let out = engine::transliterate(project.script, &latin, &[]).map_err(|e| engine_error(&e))?;
-        let info = engine::rule_info(project.script).map_err(|e| engine_error(&e))?;
+        let mut out = engine::transliterate(project.script, &latin, &[]);
+        let info = engine::rule_info(project.script);
         let rule_set = ensure_rule_set(&mut tx, &info).await?;
         let glossary_aksara = sqlx::query_scalar!(
             "select aksara from glossary_terms where script = $1 and lower(latin) = lower($2)",
@@ -557,7 +553,8 @@ pub async fn update_sign(
         )
         .fetch_optional(&mut *tx)
         .await?;
-        let source = if glossary_aksara.is_some() {
+        let source = if let Some(approved) = &glossary_aksara {
+            engine::apply_glossary(project.script, &mut out, approved);
             ChoiceSource::Glosarium
         } else {
             ChoiceSource::Bawaan
@@ -568,7 +565,7 @@ pub async fn update_sign(
              where id = $1",
             id,
             latin,
-            glossary_aksara.as_deref().unwrap_or(&out.aksara),
+            out.aksara,
             serde_json::to_value(&out.origin_map).map_err(|_| ApiError::internal())?,
             out.confidence as SignConfidence,
             rule_set.id
@@ -722,9 +719,8 @@ pub async fn update_choice(
             })
         })
         .collect();
-    let out: EngineOutput =
-        engine::transliterate(project.script, &sign.latin, &decisions).map_err(|e| engine_error(&e))?;
-    let info = engine::rule_info(project.script).map_err(|e| engine_error(&e))?;
+    let out: EngineOutput = engine::transliterate(project.script, &sign.latin, &decisions);
+    let info = engine::rule_info(project.script);
     let rule_set = ensure_rule_set(&mut tx, &info).await?;
     sqlx::query!(
         "update signs set aksara = $2, origin_map = $3, confidence = $4, rule_set_id = $5

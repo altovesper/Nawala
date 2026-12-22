@@ -305,8 +305,7 @@ async fn insert_people(pool: &PgPool) -> Result<Vec<SeededKey>, SeedError> {
         });
     }
     // An approved spelling: glossary entries win over the engine's default.
-    let glossary = crate::engine::transliterate(crate::models::Script::Jawa, "Balai Desa Sentosa", &[])
-        .map_err(|e| SeedError::Api(e.to_string()))?;
+    let glossary = crate::engine::transliterate(crate::models::Script::Jawa, "Balai Desa Sentosa", &[]);
     let decisions: Vec<_> = glossary
         .choices
         .iter()
@@ -319,8 +318,7 @@ async fn insert_people(pool: &PgPool) -> Result<Vec<SeededKey>, SeedError> {
         })
         .collect();
     let approved =
-        crate::engine::transliterate(crate::models::Script::Jawa, "Balai Desa Sentosa", &decisions)
-            .map_err(|e| SeedError::Api(e.to_string()))?;
+        crate::engine::transliterate(crate::models::Script::Jawa, "Balai Desa Sentosa", &decisions);
     sqlx::query!(
         "insert into glossary_terms (org_id, script, latin, aksara, note, approved_by)
          values ($1, 'jawa', 'Balai Desa Sentosa', $2, $3, $4)",

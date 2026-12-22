@@ -1081,6 +1081,7 @@ dependencies = [
  "getrandom",
  "http-body-util",
  "nawala-core",
+ "nawala-render",
  "serde",
  "serde_json",
  "sha2",

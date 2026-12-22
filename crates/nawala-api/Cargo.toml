@@ -15,6 +15,7 @@ path = "src/main.rs"
 
 [dependencies]
 nawala-core.workspace = true
+nawala-render.workspace = true
 axum.workspace = true
 tokio.workspace = true
 tower = { workspace = true, features = ["util"] }
