@@ -30,7 +30,7 @@ Guru dan siswa memakai playground yang sama dengan Bu Ketut.
 ### 3.2 Playground: periksa (guru, Pak Gede)
 1. Tempel teks aksara.
 2. Teks dinormalkan dulu (NFC), lalu diperiksa per klaster.
-3. Setiap temuan berisi kode aturan, letak (disorot di teks), penjelasan, dan perbaikan. Contoh: `JW-ORD-02: taling harus ditulis sebelum konsonan di urutan simpan`.
+3. Setiap temuan berisi kode aturan, letak (disorot di teks), penjelasan, dan perbaikan. Contoh: `JW-ORD-02: taling diketik sebelum konsonan; di urutan simpan Unicode, taling disimpan sesudah konsonan walau tampil di depannya`.
 4. **Terapkan semua perbaikan aman** menerapkan perbaikan yang tidak mengubah makna. Sisanya menunggu keputusan pengguna.
 
 ### 3.3 Aplikasi Papan (Mas Dimas, Pak Gede)
