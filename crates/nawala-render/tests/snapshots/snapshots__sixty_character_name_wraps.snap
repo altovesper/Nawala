@@ -1,0 +1,16 @@
+---
+source: crates/nawala-render/tests/snapshots.rs
+expression: svg
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500mm" height="500mm" viewBox="0 0 1500 500" role="img" aria-label="Papan kantor: Balai Pertemuan Warga Kampung Sindurejo Wetan Kidul Lor Kali" data-jenis="kantor">
+<title>Balai Pertemuan Warga Kampung Sindurejo Wetan Kidul Lor Kali</title>
+<rect width="1500" height="500" fill="#FFFDF8"/>
+<rect x="24" y="24" width="1452" height="452" fill="none" stroke="#D9D1C0" stroke-width="2"/>
+<g fill="#1E2433" text-anchor="middle">
+<text x="750" y="129.7" font-family="'Noto Sans Javanese', sans-serif" font-size="68" xml:lang="jv-Java">ꦏꦶꦏꦶꦏꦶ ꦏꦶꦏꦶꦏꦶꦏꦶꦏꦶ ꦏꦶꦏꦶꦏꦶ ꦏꦶꦏꦶꦏꦶꦏꦶ</text>
+<text x="750" y="252.1" font-family="'Noto Sans Javanese', sans-serif" font-size="68" xml:lang="jv-Java">ꦏꦶꦏꦶꦏꦶꦏꦶꦏꦶ ꦏꦶꦏꦶꦏꦶ ꦏꦶꦏꦶꦏꦶ ꦏꦶꦏꦶ ꦏꦶꦏꦶ</text>
+<text x="750" y="373.5" font-family="'Hanken Grotesk', sans-serif" font-size="42.5" font-weight="600" xml:lang="id">Balai Pertemuan Warga Kampung</text>
+<text x="750" y="426.6" font-family="'Hanken Grotesk', sans-serif" font-size="42.5" font-weight="600" xml:lang="id">Sindurejo Wetan Kidul Lor Kali</text>
+</g>
+</svg>

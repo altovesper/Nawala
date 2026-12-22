@@ -1,0 +1,14 @@
+---
+source: crates/nawala-render/tests/snapshots.rs
+expression: "render(&s, &Layout::for_kind(s.kind))"
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200mm" height="400mm" viewBox="0 0 1200 400" role="img" aria-label="Papan toko: Toko Roti" data-jenis="toko">
+<title>Toko Roti</title>
+<rect width="1200" height="400" fill="#FFFDF8"/>
+<rect x="19.2" y="19.2" width="1161.6" height="361.6" fill="none" stroke="#D9D1C0" stroke-width="1.6"/>
+<g fill="#1E2433" text-anchor="middle">
+<text x="600" y="151" font-family="'Noto Sans Javanese', sans-serif" font-size="102.4" xml:lang="jv-Java">ꦠꦺꦴꦏꦺꦴ ꦫꦺꦴꦠꦶ</text>
+<text x="600" y="333.8" font-family="'Hanken Grotesk', sans-serif" font-size="64" font-weight="600" xml:lang="id">Toko Roti</text>
+</g>
+</svg>
