@@ -240,7 +240,7 @@ mod tests {
 
     #[test]
     fn plain_e_is_an_open_choice() {
-        let out = transliterate(Script::Jawa, "Kantor Desa", &[]);
+        let out = transliterate(Script::Jawa, "Pasar Kembang", &[]);
         assert_ne!(out.aksara, "");
         assert_eq!(out.confidence, SignConfidence::PerluCek);
         assert_eq!(out.choices.len(), 1);
@@ -250,14 +250,14 @@ mod tests {
 
     #[test]
     fn decision_changes_the_aksara() {
-        let open = transliterate(Script::Jawa, "Desa", &[]);
+        let open = transliterate(Script::Jawa, "Kembang", &[]);
         let at = open.choices[0].latin.start;
         let decision = Decision {
             kind: AmbiguityKind::VokalE,
             at,
             chosen: "taling".into(),
         };
-        let decided = transliterate(Script::Jawa, "Desa", &[decision]);
+        let decided = transliterate(Script::Jawa, "Kembang", &[decision]);
         assert_ne!(open.aksara, decided.aksara);
         assert_eq!(decided.choices[0].chosen, "taling");
     }

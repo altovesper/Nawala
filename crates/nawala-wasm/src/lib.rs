@@ -334,7 +334,7 @@ mod tests {
             script: Some("sunda".into()),
             ..OptionsIn::default()
         };
-        let out = transliterate_utf16("sate kecap", &options).unwrap();
+        let out = transliterate_utf16("kembang kecap", &options).unwrap();
         assert_eq!(out.choices, vec![]);
         assert_eq!(out.confidence, "pasti");
     }
@@ -372,11 +372,11 @@ mod tests {
 
     #[test]
     fn e_choice_round_trips_through_utf16_offsets() {
-        let plain = transliterate_utf16("sate kecap", &OptionsIn::default()).unwrap();
+        let plain = transliterate_utf16("kembang kecap", &OptionsIn::default()).unwrap();
         assert_eq!(plain.confidence, "perlu_cek");
         let at = plain.choices[0].latin.start;
         let chosen = transliterate_utf16(
-            "sate kecap",
+            "kembang kecap",
             &OptionsIn {
                 e_choices: vec![EChoiceIn {
                     at,

@@ -31,7 +31,7 @@ async fn org_b_cannot_read_or_write_org_a() {
             Method::POST,
             &format!("/api/v1/projects/{pid}/signs"),
             Some(&a.writer),
-            Some(("text/csv", "nama,jenis\nKantor Desa,kantor\n".into())),
+            Some(("text/csv", "nama,jenis\nKantor Kembang,kantor\n".into())),
         )
         .await;
 
