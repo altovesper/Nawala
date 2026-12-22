@@ -1,0 +1,4 @@
+* text=auto eol=lf
+web/** linguist-vendored
+docs/** linguist-documentation
+crates/nawala-core/src/generated/** linguist-generated

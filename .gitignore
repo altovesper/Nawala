@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+/target
+**/*.rs.bk
+/web/dist
+/web/node_modules
+/web/src/wasm
+.env
+.env.*
+
+# Local tool state
+.claude/
