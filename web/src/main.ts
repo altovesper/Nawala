@@ -14,13 +14,14 @@ import { engineReady } from './engine';
 import { h, icon } from './dom';
 import { backdrop } from './backdrop';
 import { refreshScripts, setAvailable } from './scripts';
+import { berandaView } from './views/beranda';
 import { bacaView } from './views/baca';
 import { kameraView } from './views/kamera';
 import { panduanView } from './views/panduan';
 import { periksaView } from './views/periksa';
 import { tulisView } from './views/tulis';
 
-type Route = 'tulis' | 'baca' | 'periksa' | 'kamera' | 'panduan';
+type Route = 'beranda' | 'tulis' | 'baca' | 'periksa' | 'kamera' | 'panduan';
 
 const ROUTES: { id: Route; label: string; icon: IconNode }[] = [
   { id: 'tulis', label: 'Tulis', icon: PenLine },
@@ -31,6 +32,7 @@ const ROUTES: { id: Route; label: string; icon: IconNode }[] = [
 ];
 
 const TITLES: Record<Route, string> = {
+  beranda: 'Aksara Nusantara tanpa menebak',
   tulis: 'Tulis',
   baca: 'Baca',
   periksa: 'Periksa',
@@ -38,6 +40,7 @@ const TITLES: Record<Route, string> = {
   panduan: 'Panduan',
 };
 
+const beranda = berandaView();
 const tulis = tulisView();
 const baca = bacaView();
 const periksa = periksaView();
@@ -48,6 +51,7 @@ const kamera = kameraView((text) => {
 const panduan = panduanView();
 
 const views: Record<Route, HTMLElement> = {
+  beranda: beranda.el,
   tulis: tulis.el,
   baca: baca.el,
   periksa: periksa.el,
@@ -83,7 +87,7 @@ const shell = h(
       { class: 'topbar-inner' },
       h(
         'a',
-        { class: 'brand', href: '#tulis', 'aria-label': 'Nawala, ke Tulis' },
+        { class: 'brand', href: '#', 'aria-label': 'Nawala, ke beranda' },
         mark,
         h(
           'span',
@@ -128,18 +132,20 @@ function route(): void {
     document.getElementById(raw)?.scrollIntoView();
     return;
   }
-  show((ROUTES.find((r) => r.id === raw)?.id ?? 'tulis') as Route);
+  show((ROUTES.find((r) => r.id === raw)?.id ?? 'beranda') as Route);
 }
 
 function show(next: Route): void {
   if (current === 'kamera' && next !== 'kamera') kamera.leave();
   current = next;
+  shell.classList.toggle('is-landing', next === 'beranda');
   for (const [id, el] of Object.entries(views)) el.hidden = id !== next;
   for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-route]')) {
     if (a.dataset.route === next) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  document.title = `${TITLES[next]} · Nawala`;
+  document.title = next === 'beranda' ? `Nawala · ${TITLES[next]}` : `${TITLES[next]} · Nawala`;
+  if (next === 'beranda') beranda.enter();
   if (next === 'kamera') kamera.enter();
   window.scrollTo(0, 0);
 }
