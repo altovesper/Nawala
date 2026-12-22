@@ -53,6 +53,7 @@ pub fn app(pool: PgPool, config: &Config) -> Router {
     Router::new()
         .nest("/api/v1", routes::router())
         .merge(Scalar::with_url("/docs", openapi::ApiDoc::openapi()))
+        .layer(axum::middleware::map_response(error::uniform_errors))
         .layer(DefaultBodyLimit::max(config.body_limit))
         .layer(cors)
         .layer(TraceLayer::new_for_http())
