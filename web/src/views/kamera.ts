@@ -168,7 +168,7 @@ export function kameraView(open: (text: string) => void): { el: HTMLElement; ent
         state(CameraOff, 'Kamera butuh koneksi aman', 'Browser hanya mengizinkan kamera di alamat https atau localhost. Buka Nawala lewat https, atau unggah foto.', uploadAgain());
         break;
       case 'error':
-        state(CircleAlert, 'Pembaca tulisan gagal dimuat', `Periksa koneksi untuk unduhan pertama (sekitar 12 MB, sesudahnya tersimpan untuk luring), lalu coba lagi. (${errorText})`, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => location.reload() }, icon(RefreshCw, 16), 'Muat ulang'));
+        state(CircleAlert, 'Pembaca tulisan gagal dimuat', `Periksa koneksi untuk unduhan pertama (sekitar 8 MB, sesudahnya tersimpan untuk luring), lalu coba lagi. (${errorText})`, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => location.reload() }, icon(RefreshCw, 16), 'Muat ulang'));
         break;
       default:
         overlay.hidden = true;

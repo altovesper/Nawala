@@ -84,7 +84,7 @@ export function panduanView(): { el: HTMLElement } {
             {},
             h('li', {}, 'Setiap suku kata aksara tahu rentang Latin asalnya. Itu sebabnya menyorot satu sisi menyorot pasangannya di sisi lain.'),
             h('li', {}, 'Mesin berjalan di Web Worker sehingga mengetik tidak pernah tersendat. Pembaca tulisan untuk Kamera (Tesseract, Apache-2.0) juga berjalan di Web Worker.'),
-            h('li', {}, 'Tidak ada yang dikirim ke server. Teks, foto, dan bingkai kamera diproses di perangkat. Setelah dibuka sekali, Nawala tetap jalan tanpa internet; data pembaca tulisan (sekitar 12 MB) disimpan saat Kamera pertama kali dipakai.'),
+            h('li', {}, 'Tidak ada yang dikirim ke server. Teks, foto, dan bingkai kamera diproses di perangkat. Setelah dibuka sekali, Nawala tetap jalan tanpa internet; data pembaca tulisan (sekitar 8 MB) disimpan saat Kamera pertama kali dipakai.'),
           ),
         ),
         section(

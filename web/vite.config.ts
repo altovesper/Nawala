@@ -13,7 +13,7 @@ function walk(dir: string, base = dir): string[] {
 
 /**
  * Writes dist/sw.js with the list of files to precache. The OCR engine and
- * language data (about 12 MB) are cached on first use instead, so opening
+ * language data (about 8 MB per visit: one engine build plus two languages) are cached on first use instead, so opening
  * the playground does not download them.
  */
 function serviceWorker(): Plugin {
