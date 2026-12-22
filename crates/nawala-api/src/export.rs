@@ -1,7 +1,8 @@
 //! Export of approved projects.
 //!
-//! The handler builds one [`ExportDocument`] and hands it to a [`Renderer`].
-//! JSON is built in; the SVG sign renderer plugs in as another `Renderer`
+//! The handler builds one [`ExportDocument`], with every sign's SVG already
+//! drawn by `nawala-render`, and hands it to a [`Renderer`] for the file
+//! format. JSON is built in; PDF or a ZIP of SVGs plug in as more renderers
 //! without touching the handler or the database code.
 
 use serde::Serialize;
@@ -38,6 +39,8 @@ pub struct ExportSign {
     pub approved_by: String,
     #[serde(with = "time::serde::rfc3339")]
     pub approved_at: OffsetDateTime,
+    /// Print preview from the sign renderer: aksara above Latin.
+    pub svg: String,
 }
 
 /// Bytes of a rendered export.
@@ -113,6 +116,7 @@ mod tests {
                 guideline: "Pedoman".into(),
                 approved_by: "Peninjau".into(),
                 approved_at: OffsetDateTime::UNIX_EPOCH,
+                svg: "<svg/>".into(),
             }],
         };
         let out = renderer_for(ExportFormat::Json).unwrap().render(&doc).unwrap();

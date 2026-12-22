@@ -41,6 +41,7 @@ pub fn router() -> Router<AppState> {
         .route("/projects/{id}/submit", post(projects::submit_project))
         .route("/projects/{id}/events", get(projects::list_events))
         .route("/projects/{id}/exports", post(exports::export_project))
+        .route("/projects/{id}/signs/{sign_id}/svg", get(exports::sign_svg))
         .route("/signs/{id}", get(signs::get_sign).patch(signs::update_sign))
         .route("/signs/{id}/choices/{choice_id}", patch(signs::update_choice))
         .route("/signs/{id}/review", post(signs::review_sign))

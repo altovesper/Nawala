@@ -8,13 +8,14 @@ use time::OffsetDateTime;
 use utoipa::IntoParams;
 use uuid::Uuid;
 
-use super::{lock_project, move_project};
+use super::{lock_project, move_project, sign_not_found};
 use crate::AppState;
 use crate::auth::Caller;
 use crate::db::begin_for;
+use crate::engine;
 use crate::error::{ApiError, ApiResult, ErrorBody};
 use crate::export::{ExportDocument, ExportSign, renderer_for};
-use crate::models::{ExportFormat, ProjectStatus, SignKind};
+use crate::models::{ExportFormat, ProjectStatus, Script, SignKind};
 use crate::state::ProjectAction;
 
 #[derive(Debug, Deserialize, IntoParams)]
@@ -110,6 +111,7 @@ pub async fn export_project(
         signs: signs
             .into_iter()
             .map(|s| ExportSign {
+                svg: engine::render_svg(project.script, s.kind, &s.latin, &s.aksara),
                 position: s.position,
                 latin: s.latin,
                 aksara: s.aksara,
@@ -140,4 +142,37 @@ pub async fn export_project(
         headers.insert("x-export-id", v);
     }
     Ok(response)
+}
+
+/// Signboard preview of one sign as SVG, at the board size of its kind.
+/// Works in any status, so writers and reviewers see the board before
+/// approval; the export carries the same SVG for approved signs.
+#[utoipa::path(
+    get, path = "/api/v1/projects/{id}/signs/{sign_id}/svg", tag = "ekspor",
+    params(("id" = Uuid, Path), ("sign_id" = Uuid, Path)),
+    responses(
+        (status = 200, body = String, content_type = "image/svg+xml"),
+        (status = 404, body = ErrorBody),
+    ),
+    security(("kunci_api" = []))
+)]
+pub async fn sign_svg(
+    State(state): State<AppState>,
+    caller: Caller,
+    Path((id, sign_id)): Path<(Uuid, Uuid)>,
+) -> ApiResult<Response> {
+    let mut tx = begin_for(&state.pool, &caller).await?;
+    let sign = sqlx::query!(
+        r#"select s.latin, s.aksara, s.kind as "kind: SignKind", p.script as "script: Script"
+           from signs s join projects p on p.id = s.project_id
+           where s.id = $1 and s.project_id = $2 and p.archived_at is null"#,
+        sign_id,
+        id
+    )
+    .fetch_optional(&mut *tx)
+    .await?
+    .ok_or_else(sign_not_found)?;
+    tx.commit().await?;
+    let svg = engine::render_svg(sign.script, sign.kind, &sign.latin, &sign.aksara);
+    Ok(([(header::CONTENT_TYPE, "image/svg+xml; charset=utf-8")], svg).into_response())
 }
