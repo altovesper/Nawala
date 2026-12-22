@@ -1,0 +1,45 @@
+# Gold set for Latin -> aksara Jawa, written by hand from the 1996 guideline.
+# Columns: latin, expected aksara as sign names, round trip (y when reading
+# the aksara back gives the same Latin). Spacing is continuous.
+aksara	ha ka pangkon sa ra	y
+jawa	ja wa	y
+basa	ba sa	y
+sinau	sa wulu na ha suku	n
+kutha	ka suku tha	y
+omah	ha taling tarung ma wignyan	y
+kembang	ka pepet ma pangkon ba cecak	y
+pasar	pa sa layar	y
+warna	wa layar na	y
+Indonésia	ha wulu na pangkon da taling tarung na taling sa wulu ya	n
+saté	sa ta taling	y
+kréta	ka cakra taling ta	y
+priyayi	pa cakra wulu ya ya wulu	y
+srengéngé	sa keret nga taling nga taling	y
+rembulan	pacerek ma pangkon ba suku la na pangkon	y
+lemah	ngalelet ma wignyan	y
+dhuwit	dha suku wa wulu ta pangkon	y
+tresna	ta keret sa pangkon na	y
+nyanyi	nya nya wulu	y
+ngelmu	nga pepet la pangkon ma suku	y
+pitik	pa wulu ta wulu ka pangkon	y
+pirsa	pa wulu layar sa	y
+gajah	ga ja wignyan	y
+klambi	ka pangkon la ma pangkon ba wulu	y
+Yogyakarta	ya taling tarung ga pengkal ka layar ta	y
+kopi	ka taling tarung pa wulu	y
+téh	ta taling wignyan	y
+2026	pangkat d2 d0 d2 d6 pangkat	y
+fajar	pa cecaktelu ja layar	y
+jalan raya	ja la na pangkon ra ya	n
+toko roti	ta taling tarung ka taling tarung ra taling tarung ta wulu	n
+pak guru	pa ka pangkon ga suku ra suku	n
+apik, résik.	ha pa wulu ka pangkon lingsa ra taling sa wulu ka pangkon lungsi	n
+dua	da suku wa	n
+kraton	ka cakra ta taling tarung na pangkon	y
+sekolah	sa pepet ka taling tarung la wignyan	y
+bangun	ba nga suku na pangkon	y
+hujan	ha suku ja na pangkon	n
+Bali	ba la wulu	y
+taman	ta ma na pangkon	y
+Surya	sa suku layar ya	y
+struktur	sa pangkon ta cakra suku ka pangkon ta suku layar	y
