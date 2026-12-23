@@ -13,8 +13,8 @@
 # - Keep each list in rough alphabetical order. Matching ignores case.
 #
 # [common] is shared by the three scripts; a script's own list wins when
-# both have the word. For Sundanese a plain e is already pepet by rule, so
-# only its taling words change anything.
+# both have the word. In every script a listed word makes its e pasti;
+# an unlisted plain e stays perlu cek.
 
 [common]
 words = [

@@ -79,7 +79,8 @@ pub(crate) struct Meta {
     /// Empty when lone vowels use independent letters.
     #[serde(default)]
     pub vowel_carrier: String,
-    /// `"pepet"` when a plain Latin `e` is always pepet (Sundanese spelling).
+    /// `"pepet"` when a plain Latin `e` is always pepet without asking. No
+    /// script uses it now; Sundanese asks like the others.
     #[serde(default)]
     pub plain_e: String,
 }

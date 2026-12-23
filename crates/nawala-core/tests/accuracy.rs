@@ -9,12 +9,10 @@ use nawala_core::Script;
 use support::eval::{Tally, entries, run};
 
 /// Script, lowest accepted accuracy in percent, most accepted pasti-but-wrong
-/// results. Sundanese is high because a plain e is pepet by rule and never
-/// asked about, so names such as Asep or Dede come out wrong but pasti; see
-/// docs/QUALITY.md.
+/// results; see docs/QUALITY.md.
 const FLOORS: [(Script, f64, u32); 3] = [
     (Script::Jawa, 89.5, 3),
-    (Script::Sunda, 86.0, 21),
+    (Script::Sunda, 86.0, 2),
     (Script::Bali, 91.0, 3),
 ];
 

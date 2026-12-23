@@ -13,7 +13,8 @@ name = "Aksara Sunda"
 guideline = "Aksara Sunda Baku (1997)"
 virama = "\u1BAA"        # SUNDANESE SIGN PAMAAEH (pamaeh), always visible
 vowel_carrier = ""       # none: aksara swara below
-plain_e = "pepet"        # Sundanese spelling: e is pepet, é is panaelaeng
+# A plain e is written pepet by default but marked perlu cek unless the
+# e lexicon knows the word: Asep, Dede and Neng are panéléng, not pepet.
 
 [consonants]             # aksara ngalagena
 k = "\u1B8A"

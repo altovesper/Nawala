@@ -42,9 +42,9 @@ Setiap baris berisi tiga kolom:
 | Aksara | Sebelum | Aturan saja | Sesudah | Perlu cek sebelum | Perlu cek sesudah | Pasti tapi salah sebelum | Pasti tapi salah sesudah |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Jawa (181) | 78,5% | 80,1% | **91,7%** | 49,2% | 21,5% | 6 | 3 |
-| Sunda (179) | 72,1% | 74,9% | **88,3%** | 0,0% | 0,0% | 50 | 21 |
+| Sunda (179) | 72,1% | 74,9% | **88,3%** | 0,0% | 21,2% | 50 | 2 |
 | Bali (175) | 79,4% | 82,9% | **93,1%** | 48,0% | 22,9% | 8 | 3 |
-| Semua (535) | 76,6% | 79,3% | **91,0%** | 32,3% | 14,8% | 64 | 27 |
+| Semua (535) | 76,6% | 79,3% | **91,0%** | 32,3% | 21,9% | 64 | 8 |
 
 ### 2.2 Per kategori (sesudah)
 
@@ -59,16 +59,15 @@ Setiap baris berisi tiga kolom:
 
 Bagian yang ditandai perlu cek per kategori (sesudah):
 
-| Kategori | Jawa | Bali |
-|---|---:|---:|
-| Kata umum | 17,9% | 26,8% |
-| Nama tempat | 11,4% | 21,4% |
-| Nama orang | 33,3% | 19,2% |
-| Kata serapan | 24,0% | 25,0% |
-| Angka | 0,0% | 0,0% |
-| Kalimat | 50,0% | 31,2% |
+| Kategori | Jawa | Sunda | Bali |
+|---|---:|---:|---:|
+| Kata umum | 17,9% | 21,9% | 26,8% |
+| Nama tempat | 11,4% | 13,2% | 21,4% |
+| Nama orang | 33,3% | 33,3% | 19,2% |
+| Kata serapan | 24,0% | 24,0% | 25,0% |
+| Angka | 0,0% | 0,0% | 0,0% |
+| Kalimat | 50,0% | 29,4% | 31,2% |
 
-Sunda tidak punya kolom ini karena e polos di Sunda selalu pepet dan tidak pernah ditandai (lihat bagian 4.2).
 
 ### 2.3 Dengan dan tanpa leksikon (sesudah)
 
@@ -108,7 +107,7 @@ Yang tidak berubah: pilihan dari pengguna tetap membuat hasil perlu cek, seperti
 
 **4.1 E taling di luar leksikon (Jawa dan Bali).** `Dewi`, `Hendra`, `Eko`, `Eka`, `Dewa`, `ngombe`, `video`, `festival`, `elektronik`, dan kalimat dengan *badhé*, *Jawané*, *jahé*. Mesin memakai pepet dan menandai hasilnya perlu cek. Ini disengaja: pengguna diminta memilih, bukan diberi tebakan. Pada `video`, luncuran sesudah e (ya atau ha) ikut salah karena bergantung pada e; begitu e dipilih taling, hasilnya benar.
 
-**4.2 E polos Sunda selalu pepet dan selalu pasti.** Ini sumber terbesar "pasti tapi salah": 21 entri, misalnya `Asep`, `Cecep`, `Dede`, `Neng`, `Ade`, `sanes`, `rampes`, `pare`, `gehu`, `lotek`, `Kadipaten`. Ejaan Latin Sunda memang menulis é untuk taling, tetapi masukan nyata (nama orang, papan toko) jarang beraksen. Ini bertentangan dengan aturan produk "hasil yang ambigu tidak pernah disajikan sebagai pasti". Usulan: e polos di Sunda tetap pepet sebagai bawaan, tetapi ditandai perlu cek kecuali kata ada di leksikon. Belum diubah karena mengubah perilaku yang sudah diuji (`sundanese_e_is_pepet_without_asking`) dan dipakai CLI; perlu keputusan pemilik proyek.
+**4.2 E polos Sunda sekarang ditandai perlu cek (diputuskan 22 Des 2026).** Sebelumnya e polos di Sunda selalu pepet dan selalu pasti, sehingga 21 entri seperti `Asep`, `Dede`, `Neng`, `sanes`, dan `lotek` salah tanpa peringatan. Pemilik proyek memutuskan e polos Sunda diperlakukan seperti Jawa dan Bali: pepet sebagai bawaan, tetapi perlu cek kecuali katanya ada di leksikon. Akurasinya tetap 88,3%, sedangkan "pasti tapi salah" turun dari 21 ke 2 (keduanya kata serapan).
 
 **4.3 Ejaan gaya Inggris.** `coffee`, `mall`, `villa`, `Tommy`, dan vokal `au` pada `laundry` ditulis huruf demi huruf, padahal lafalnya *kopi*, *mol*, *vila*, *Tomi*, *londri*. Empat di antaranya keluar sebagai pasti padahal salah (`Tommy`, `laundry`, `mall`, `villa`). Huruf ganda tidak bisa dilebur otomatis karena bahasa Indonesia punya kk yang dilafalkan dua kali (*masukkan*, *letakkan*). Usulan berikutnya: tandai huruf ganda dan pola *au*, *ee*, *oo* pada kata asing sebagai perlu cek, bukan diubah diam-diam.
 
