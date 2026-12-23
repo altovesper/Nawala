@@ -5,3 +5,4 @@
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
 cc f34bb5fba03ffc4101765fb528cac240c359ca6436b53d908d2e49368966b510 # shrinks to jawa = ["ka"], sunda = ["teh"], bali = ["ka"]
+cc af3ea8f774dadfeddcaa614ab7605645188aa54e6e95146f56ac5fd6b42d7c40 # shrinks to jawa = ["ka"], sunda = ["ke"], bali = ["ka"]
