@@ -108,7 +108,7 @@ export function risetView(): { el: HTMLElement } {
     h(
       'header',
       { class: 'paper-head' },
-      h('p', { class: 'paper-kicker' }, 'Laporan penelitian, proyek contoh SCRIPTA Team'),
+      h('p', { class: 'paper-kicker' }, 'Laporan penelitian SCRIPTA Team'),
       h('h1', {}, 'Menulis aksara tanpa menebak: evaluasi mesin aturan Latin ke aksara Jawa, Sunda, dan Bali'),
       h('p', { class: 'paper-byline' }, `SCRIPTA Team. Diukur ${MEASURED_ON} pada cabang feat/core-quality. Sumber angka: docs/QUALITY.md di repo Nawala.`),
       h(

@@ -94,7 +94,7 @@ function footer(): HTMLElement {
         { class: 'foot-cta' },
         h('img', { class: 'scripta-logo', src: './scripta-logo.png', alt: 'SCRIPTA Team', width: 52, height: 52 }),
         h('h2', {}, 'Punya papan yang perlu aksara?'),
-        h('p', {}, 'Nawala adalah proyek contoh SCRIPTA Team untuk menunjukkan cara kami membangun produk, dari kaidah bahasa dan pengukuran sampai aplikasi di ponsel.'),
+        h('p', {}, 'Nawala adalah salah satu produk yang kami bangun di SCRIPTA Team, dari kaidah bahasa dan pengukuran sampai aplikasi di ponsel.'),
         h(
           'div',
           { class: 'foot-actions' },
@@ -113,7 +113,7 @@ function footer(): HTMLElement {
     h(
       'div',
       { class: 'wrap foot-bottom' },
-      h('span', {}, 'Proyek portofolio, Desember 2026. Nama usaha di contoh adalah karangan; pedoman dan regulasi yang dirujuk resmi.'),
+      h('span', {}, 'SCRIPTA Team, Desember 2026. Nama usaha yang tampil di layar adalah karangan; pedoman dan regulasi yang dirujuk resmi.'),
       h('span', {}, 'Teks dan fotomu diproses di perangkat ini, tidak dikirim ke mana-mana.'),
     ),
   );
