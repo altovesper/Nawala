@@ -150,7 +150,7 @@ await page.goto(`${base}#`);
 await page.waitForFunction(() => document.querySelector('#view-beranda .leaf-state')?.textContent !== '');
 await page.waitForFunction(() => document.querySelector('#view-beranda .pipe-value.is-aksara') !== null);
 // Let the leaves finish dropping onto their cords.
-await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === 'finished'));
+await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === 'finished' || a.effect?.getTiming().iterations === Infinity));
 await settle();
 await shot('web-beranda.png');
 await page.evaluate(() => document.querySelector('#bukti .report-figs')?.scrollIntoView({ block: 'start' }));
