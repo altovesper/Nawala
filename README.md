@@ -7,7 +7,7 @@
 **Papan nama beraksara, tanpa menebak.**
 
 Mesin aksara Jawa, Sunda, dan Bali yang menandai setiap bagian yang ragu, bukan menebaknya diam-diam.<br />
-Proyek [SCRIPTA Team](https://scripta.web.id).
+Proyek [SCRIPTA Team](https://scripta.web.id). Coba langsung di **[nawala.scripta.web.id](https://nawala.scripta.web.id)**.
 
 ![Rust](https://img.shields.io/badge/Rust-2024-b7410e?logo=rust&logoColor=white)
 ![WebAssembly](https://img.shields.io/badge/WebAssembly-di%20perangkat-654ff0?logo=webassembly&logoColor=white)
