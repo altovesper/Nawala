@@ -1,0 +1,12 @@
+@nawala host nawala.scripta.web.id
+handle @nawala {
+	root * /data/sites/nawala
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+	@nawala_fresh path / *.html /sw.js /manifest.webmanifest
+	header @nawala_fresh Cache-Control "no-cache"
+	file_server
+}
