@@ -12,7 +12,12 @@ import type { Transliteration } from './types';
 const NS = 'http://www.w3.org/2000/svg';
 const EXAMPLES = ['Toko Roti Sari', 'Warung Sate Pak Slamet', 'Pelabuhanratu', 'Denpasar', 'Kantor Desa Sukamaju'];
 // A phone is too narrow for a long name at a readable size; start short there.
-const DEFAULT = typeof window !== 'undefined' && window.matchMedia('(max-width: 599px)').matches ? 'Denpasar' : EXAMPLES[0]!;
+const PHONE = typeof window !== 'undefined' && window.matchMedia('(max-width: 599px)').matches;
+const DEFAULT = PHONE ? 'Denpasar' : EXAMPLES[0]!;
+// The figure tours itself: one syllable at a time, then the next name.
+const TOUR = PHONE ? ['Denpasar', 'Toko Sari', 'Sukamaju', 'Pak Slamet'] : EXAMPLES;
+const STEP_MS = 1500;
+const REDUCED = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface Seg {
   latin: string;
@@ -58,12 +63,13 @@ export function specimen(): { el: HTMLElement; start: () => void } {
   const latinRow = h('div', { class: 'spec-latin' });
   const aksaraText = document.createTextNode('\u00a0');
   const aksaraRow = h('div', { class: 'spec-aksara' }, aksaraText);
+  const highlight = h('div', { class: 'spec-highlight', 'aria-hidden': 'true' });
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'spec-links');
   svg.setAttribute('aria-hidden', 'true');
   latinRow.dataset.label = 'Latin, per suku kata';
   const stage = h('div', { class: 'spec-stage' }, latinRow, aksaraRow);
-  stage.prepend(svg);
+  stage.prepend(highlight, svg);
 
   const glossLatin = h('span', { class: 'gloss-latin' });
   const glossAksara = h('span', { class: 'gloss-aksara' });
@@ -75,6 +81,8 @@ export function specimen(): { el: HTMLElement; start: () => void } {
     h('div', { class: 'gloss-pair' }, glossLatin, h('span', { class: 'gloss-arrow', 'aria-hidden': 'true' }), glossAksara, glossSigns),
     glossNote,
   );
+  const tourBtn = h('button', { type: 'button', class: 'spec-tour' }) as HTMLButtonElement;
+  gloss.append(tourBtn);
   const status = h('p', { class: 'spec-status' });
   const error = h('p', { class: 'spec-error', hidden: true }, 'Mesin aksara belum bisa dimuat di browser ini. Muat ulang halaman, atau buka Tulis untuk mencoba lagi.');
 
@@ -116,6 +124,7 @@ export function specimen(): { el: HTMLElement; start: () => void } {
   }
 
   let request = 0;
+  let fromTour = false;
   async function run(animate: boolean): Promise<void> {
     const mine = ++request;
     const text = input.value.trim() || DEFAULT;
@@ -158,7 +167,19 @@ export function specimen(): { el: HTMLElement; start: () => void } {
       ` ${segs.length} suku kata, ditulis di perangkatmu menurut ${r.guideline}.`,
     );
     layout(animate);
-    setActive(firstCek >= 0 ? firstCek : 0);
+    if (animate && !REDUCED) {
+      segs.forEach((sg, k) => {
+        sg.btn.classList.add('is-enter');
+        sg.btn.style.animationDelay = `${k * 70}ms`;
+      });
+      aksaraRow.classList.remove('is-enter');
+      void aksaraRow.offsetWidth;
+      aksaraRow.classList.add('is-enter');
+    }
+    // The tour walks every syllable; a reader lands on the one that needs a look.
+    setActive(fromTour || firstCek < 0 ? 0 : firstCek);
+    fromTour = false;
+    schedule(animate ? 2600 : STEP_MS * 2);
   }
 
   // Sizes the figure to the stage, then measures and draws the links.
@@ -218,7 +239,7 @@ export function specimen(): { el: HTMLElement; start: () => void } {
   }
 
   const paths: SVGPathElement[] = [];
-  const boxes: SVGRectElement[] = [];
+  const boxes: { x: number; y: number; w: number; h: number }[] = [];
 
   function draw(animate: boolean): void {
     const base = stage.getBoundingClientRect();
@@ -238,13 +259,7 @@ export function specimen(): { el: HTMLElement; start: () => void } {
       // Aim at the top of the letters, not the top of the line box.
       const y2 = aksTop + size * 0.42;
       const mid = (y1 + y2) / 2;
-      const box = document.createElementNS(NS, 'rect');
-      box.setAttribute('x', String(a.left - base.left - 4));
-      box.setAttribute('y', String(aksTop + size * 0.32));
-      box.setAttribute('width', String(a.width + 8));
-      box.setAttribute('height', String(size * 1.08));
-      box.setAttribute('rx', '4');
-      box.setAttribute('class', 'link-box');
+      const box = { x: a.left - base.left - 6, y: aksTop + size * 0.32, w: a.width + 12, h: size * 1.08 };
       const p = document.createElementNS(NS, 'path');
       p.setAttribute('d', `M${x1} ${y1} C${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`);
       p.setAttribute('class', `link${s.e === 'default' ? ' is-cek' : ''}`);
@@ -256,19 +271,47 @@ export function specimen(): { el: HTMLElement; start: () => void } {
       dot.setAttribute('cy', String(y2));
       dot.setAttribute('r', '3.5');
       dot.setAttribute('class', 'link-dot');
-      svg.append(box, p, dot);
+      svg.append(p, dot);
       paths[i] = p;
       boxes[i] = box;
     });
     if (active >= 0) mark(active);
   }
 
+  let spark: SVGCircleElement | null = null;
+
   function mark(i: number): void {
     segs.forEach((s, k) => {
       s.btn.classList.toggle('is-active', k === i);
       paths[k]?.classList.toggle('is-active', k === i);
-      boxes[k]?.classList.toggle('is-active', k === i);
     });
+    // One highlight slides from cluster to cluster instead of blinking.
+    const b = boxes[i];
+    if (b) {
+      highlight.style.transform = `translate(${b.x}px, ${b.y}px)`;
+      highlight.style.width = `${b.w}px`;
+      highlight.style.height = `${b.h}px`;
+      highlight.classList.add('is-on');
+    }
+    // A spark runs down the active link, from the syllable to its aksara.
+    spark?.remove();
+    spark = null;
+    const p = paths[i];
+    if (p && !REDUCED) {
+      spark = document.createElementNS(NS, 'circle');
+      spark.setAttribute('r', '4.5');
+      spark.setAttribute('class', 'link-spark');
+      const motion = document.createElementNS(NS, 'animateMotion');
+      motion.setAttribute('path', p.getAttribute('d') ?? '');
+      motion.setAttribute('dur', '1.3s');
+      motion.setAttribute('repeatCount', 'indefinite');
+      motion.setAttribute('calcMode', 'spline');
+      motion.setAttribute('keyTimes', '0;1');
+      motion.setAttribute('keySplines', '0.45 0 0.25 1');
+      spark.append(motion);
+      svg.append(spark);
+      (motion as unknown as { beginElement?: () => void }).beginElement?.();
+    }
   }
 
   function setActive(i: number): void {
@@ -285,7 +328,7 @@ export function specimen(): { el: HTMLElement; start: () => void } {
     if (s.e === 'default') notes.push('Huruf e di sini bisa pepet atau taling, dan ejaannya tidak memberi tahu. Nawala memakai pepet dan menandainya perlu cek; kamu yang memilih di Tulis.');
     if (s.e === 'lexicon') notes.push('Bunyi e di kata ini diambil dari leksikon e, daftar kata yang lafalnya tidak diragukan.');
     if (/\uA9C0./u.test(s.aksara) || /\u1B44./u.test(s.aksara)) notes.push('Konsonan mati di tengah kata ditulis dengan pasangan di bawah aksara berikutnya.');
-    if (!notes.length) notes.push('Arahkan kursor atau tekan Tab untuk membaca suku kata lain.');
+    if (!notes.length) notes.push('Ejaannya sudah cukup: tidak ada bunyi yang perlu dipilih di suku kata ini. Arahkan kursor atau tekan Tab untuk membaca suku kata lain.');
     glossNote.textContent = notes.join(' ');
   }
 
@@ -303,6 +346,94 @@ export function specimen(): { el: HTMLElement; start: () => void } {
     window.clearTimeout(timer);
     timer = window.setTimeout(() => void run(false), 140);
   });
+
+  // ---------- The self-guided tour ----------
+  let touring = !REDUCED;
+  let paused = false;
+  let visible = true;
+  let tourTimer = 0;
+  let tourIndex = Math.max(0, TOUR.indexOf(DEFAULT));
+  let typing = 0;
+
+  function syncTourButton(): void {
+    tourBtn.textContent = touring ? 'Hentikan putaran' : 'Putar otomatis';
+    tourBtn.setAttribute('aria-pressed', String(touring));
+  }
+  syncTourButton();
+
+  function schedule(ms: number = STEP_MS): void {
+    window.clearTimeout(tourTimer);
+    if (touring) tourTimer = window.setTimeout(step, ms);
+  }
+
+  function step(): void {
+    if (!touring) return;
+    if (paused || !visible || document.hidden || typing) return schedule(STEP_MS);
+    if (active + 1 < segs.length) {
+      setActive(active + 1);
+      schedule();
+    } else {
+      tourIndex = (tourIndex + 1) % TOUR.length;
+      typeIn(TOUR[tourIndex]!);
+    }
+  }
+
+  // Types the next name into the field, letter by letter, then writes it.
+  function typeIn(text: string): void {
+    window.clearInterval(typing);
+    let n = 0;
+    input.value = '';
+    input.classList.add('is-typing');
+    typing = window.setInterval(() => {
+      n += 1;
+      input.value = text.slice(0, n);
+      if (n >= text.length) {
+        window.clearInterval(typing);
+        typing = 0;
+        input.classList.remove('is-typing');
+        fromTour = true;
+        void run(true);
+      }
+    }, 55);
+  }
+
+  function stopTour(): void {
+    if (!touring && !typing) return;
+    touring = false;
+    window.clearTimeout(tourTimer);
+    if (typing) {
+      window.clearInterval(typing);
+      typing = 0;
+      input.classList.remove('is-typing');
+      input.value = TOUR[tourIndex]!;
+      void run(false);
+    }
+    syncTourButton();
+  }
+
+  tourBtn.addEventListener('click', () => {
+    if (touring) stopTour();
+    else {
+      touring = true;
+      syncTourButton();
+      schedule(400);
+    }
+  });
+  // Any real interaction hands the figure to the reader for good.
+  for (const t of ['pointerdown', 'keydown', 'focusin'] as const)
+    el.addEventListener(t, (e) => {
+      if (e.target !== tourBtn) stopTour();
+    });
+  // Hovering the figure only holds the tour while the pointer is there.
+  stage.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') paused = true;
+  });
+  stage.addEventListener('pointerleave', () => {
+    paused = false;
+  });
+  new IntersectionObserver((entries) => {
+    visible = entries.some((en) => en.isIntersecting);
+  }).observe(stage);
 
   let frame = 0;
   new ResizeObserver(() => {
