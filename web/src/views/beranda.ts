@@ -1,54 +1,24 @@
 // Beranda: the landing page, written as a short open research report. Order
 // follows every SCRIPTA product: offer, features, proof, how it works; the
 // composed footer in main.ts closes it.
-import { Camera, PenLine, ScrollText, SpellCheck, type IconNode } from 'lucide';
+import { Camera, PenLine, ScrollText, SpellCheck } from 'lucide';
 import { check, engineReady, transliterate } from '../engine';
 import { h, icon } from '../dom';
-import { SCRIPTS } from '../scripts';
+import { specimen } from '../specimen';
 import { accuracyFigure, categoryHeatmap, wrongSureFigure } from '../charts';
 import { ACCURACY, ERRORS, GOLD_ROWS, MEASURED_ON, PIPELINE, REPRODUCE, TOTAL, percent } from '../research';
 
-const DEMO_DEFAULT = 'Toko Roti Sari';
 const PIPE_WORD = 'Pelabuhanratu';
 
-interface Feature {
-  id: string;
-  kicker: string;
-  title: string;
-  body: string;
-  points: string[];
-  link: { href: string; label: string; icon: IconNode };
-  shot: { src: string; alt: string; phone?: boolean };
-}
+// Bali's deadline for aksara on signs: "sampai April 2027" (Antara Bali,
+// see SOURCES). Counted to the end of April, Bali time.
+const DEADLINE = Date.parse('2027-04-30T23:59:59+08:00');
 
-const FEATURES: Feature[] = [
-  {
-    id: 'kamera',
-    kicker: 'Kamera di ponsel',
-    title: 'Arahkan ponsel ke papan, aksaranya menempel di atasnya.',
-    body: 'Huruf Latin di papan dibaca langsung di ponsel, lalu aksaranya digambar tepat di posisi teks aslinya. Ketuk satu baris untuk membukanya di Tulis. Fotonya tidak pernah dikirim ke server.',
-    points: ['Bisa dipasang sebagai aplikasi dari browser', 'Tetap jalan tanpa sinyal setelah dibuka sekali'],
-    link: { href: '#kamera', label: 'Buka Kamera', icon: Camera },
-    shot: { src: './landing/mobile-kamera.webp', alt: 'Layar Kamera di ponsel: papan Toko Roti Sari dengan aksara Jawa menempel di atasnya.', phone: true },
-  },
-  {
-    id: 'tulis',
-    kicker: 'Tulis',
-    title: 'Ketik nama, aksaranya langsung jadi.',
-    body: 'Setiap suku kata tersambung ke aksaranya. Kalau bunyi e tidak bisa ditentukan dari ejaan, Nawala tidak menebak diam-diam: kata itu ditandai perlu cek dan kamu yang memilih.',
-    points: ['Aksara Jawa, Sunda, dan Bali', 'Pedoman yang diikuti tertulis di setiap hasil'],
-    link: { href: '#tulis', label: 'Buka Tulis', icon: PenLine },
-    shot: { src: './landing/web-tulis.webp', alt: 'Layar Tulis: Warung Sate Pak Slamet ditulis dalam aksara Jawa, satu kata ditandai perlu cek.' },
-  },
-  {
-    id: 'periksa',
-    kicker: 'Periksa',
-    title: 'Tempel teks aksara, temukan yang salah urut.',
-    body: 'Teks aksara dari dokumen lain sering tampak benar tetapi urutan kodenya salah, sehingga rusak saat dicari atau disalin. Periksa menunjukkan letaknya dan memperbaiki yang aman diperbaiki.',
-    points: ['Setiap temuan punya kode dan penjelasan', 'Perbaikan aman tidak mengubah bacaan'],
-    link: { href: '#periksa', label: 'Buka Periksa', icon: SpellCheck },
-    shot: { src: './landing/web-periksa.webp', alt: 'Layar Periksa: empat temuan pada teks aksara Jawa, satu tersisa setelah perbaikan aman.' },
-  },
+const CALLOUTS: { side: 'l' | 'r'; at: number; title: string; body: string }[] = [
+  { side: 'l', at: 22, title: 'Dibaca di ponsel', body: 'OCR Latin berjalan di Web Worker. Foto tidak pernah dikirim ke server.' },
+  { side: 'l', at: 62, title: 'Tetap jalan luring', body: 'Pasang dari browser sebagai aplikasi; setelah dibuka sekali, tidak butuh sinyal.' },
+  { side: 'r', at: 34, title: 'Aksara menempel di barisnya', body: 'Setiap baris Latin diganti aksara tepat di posisi aslinya pada foto.' },
+  { side: 'r', at: 74, title: 'Ketuk untuk membuka di Tulis', body: 'Satu ketukan membawa baris itu ke Tulis, lengkap dengan pilihan bunyi e.' },
 ];
 
 const QUESTIONS: [string, string][] = [
@@ -65,137 +35,95 @@ const METHOD: [string, string][] = [
 ];
 
 export function berandaView(): { el: HTMLElement; enter: () => void } {
-  // ---------- Hero: an indigo band with a bound lontar bundle ----------
-  const leaves = SCRIPTS.map((s, i) => {
-    const text = h('div', { class: 'leaf-aksara', lang: s.lang, style: `font-family:${s.font}` }, '\u00a0');
-    const state = h('span', { class: 'leaf-state' }, '');
-    const el = h(
-      'div',
-      { class: 'leaf', style: `--i:${i}` },
-      h('span', { class: 'leaf-hole leaf-hole-l', 'aria-hidden': 'true' }),
-      h('span', { class: 'leaf-hole leaf-hole-r', 'aria-hidden': 'true' }),
-      text,
-      h('div', { class: 'leaf-foot' }, h('span', { class: 'leaf-name' }, s.label), state),
-    );
-    return { id: s.id, el, text, state };
-  });
+  // ---------- Hero: Gambar 0, the alignment specimen ----------
+  const spec = specimen();
 
-  const demoInput = h('input', {
-    class: 'hero-input',
-    id: 'hero-input',
-    type: 'text',
-    value: DEMO_DEFAULT,
-    maxlength: 40,
-    autocomplete: 'off',
-    spellcheck: false,
-  }) as HTMLInputElement;
-  const demoError = h('p', { class: 'hero-error', hidden: true }, 'Mesin aksara belum bisa dimuat di browser ini. Muat ulang halaman, atau buka Tulis untuk mencoba lagi.');
+  // ---------- The problem: why this exists ----------
+  const countdown = h('span', { class: 'count-value' });
+  const tick = () => {
+    const left = Math.max(0, DEADLINE - Date.now());
+    const d = Math.floor(left / 86400000);
+    const hh = Math.floor((left % 86400000) / 3600000);
+    const mm = Math.floor((left % 3600000) / 60000);
+    const ss = Math.floor((left % 60000) / 1000);
+    const two = (n: number) => String(n).padStart(2, '0');
+    countdown.replaceChildren(h('strong', {}, String(d)), ' hari ', h('strong', {}, two(hh)), ' jam ', h('strong', {}, two(mm)), ' menit ', h('strong', {}, two(ss)), ' detik');
+  };
+  tick();
+  window.setInterval(tick, 1000);
 
-  let request = 0;
-  async function runDemo(): Promise<void> {
-    const mine = ++request;
-    const input = demoInput.value.trim() || DEMO_DEFAULT;
-    try {
-      await engineReady();
-      const results = await Promise.all(leaves.map((l) => transliterate(input, { script: l.id, spacing: 'continuous', eChoices: [] })));
-      if (mine !== request) return;
-      demoError.hidden = true;
-      results.forEach((r, i) => {
-        const l = leaves[i]!;
-        l.text.textContent = r.text || '\u00a0';
-        l.state.textContent = r.confidence === 'pasti' ? 'pasti' : 'perlu cek';
-        l.state.className = `leaf-state ${r.confidence === 'pasti' ? 'is-pasti' : 'is-cek'}`;
-      });
-    } catch {
-      if (mine !== request) return;
-      demoError.hidden = false;
-    }
-  }
-  let timer = 0;
-  demoInput.addEventListener('input', () => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => void runDemo(), 120);
-  });
-
-  const hero = h(
+  const signs = Array.from({ length: 20 }, (_, i) => h('span', { class: `unit${i < 14 ? ' is-wrong' : ''}`, 'aria-hidden': 'true' }));
+  const problem = h(
     'section',
-    { class: 'hero band', 'aria-labelledby': 'beranda-judul' },
+    { class: 'l-section wrap problem', 'aria-labelledby': 'masalah-judul' },
     h(
       'div',
-      { class: 'wrap hero-grid' },
+      { class: 'problem-copy' },
+      h('h2', { id: 'masalah-judul' }, 'Aksara sudah diwajibkan. Ketepatannya belum.'),
+      h('p', {}, 'Bali mewajibkan aksara Bali di papan nama kantor, fasilitas publik, dan usaha, ditempatkan di atas huruf Latin. DIY dan Jawa Barat punya peraturan serupa untuk aksara Jawa dan Sunda. Orang yang menulis papan, seperti pemilik usaha, percetakan, dan guru, jarang menguasai kaidahnya, dan alat yang ada menebak diam-diam.'),
       h(
         'div',
-        { class: 'hero-copy' },
-        h('p', { class: 'hero-kicker' }, 'Laporan terbuka tentang mesin aksara Jawa, Sunda, dan Bali'),
-        h('h1', { id: 'beranda-judul' }, 'Papan nama beraksara, tanpa menebak.'),
-        h('p', { class: 'hero-lede' }, 'Nawala menulis nama toko, jalan, dan kantor ke aksara sesuai pedoman resmi. Bunyi yang tidak bisa dipastikan dari ejaan ditandai untuk dicek, bukan ditebak diam-diam. Cara kami mengukurnya ditulis lengkap di bawah.'),
-        h(
-          'div',
-          { class: 'hero-actions' },
-          h('a', { class: 'btn btn-sun btn-lg', href: '#tulis' }, icon(PenLine, 18), 'Coba tulis namamu'),
-          h('a', { class: 'btn btn-ghost btn-lg', href: '#riset' }, icon(ScrollText, 18), 'Baca laporan penelitian'),
-        ),
-        h('label', { class: 'hero-try', for: 'hero-input' }, h('span', {}, 'Ganti nama di daun lontar'), demoInput),
-        demoError,
-      ),
-      h(
-        'figure',
-        { class: 'bundle', 'aria-label': 'Satu nama ditulis dalam aksara Jawa, Sunda, dan Bali oleh mesin Nawala di perangkat ini' },
-        h('div', { class: 'kropak', 'aria-hidden': 'true' }, h('span', { lang: 'jv-Java' }, '\uA9A4\uA9AE\uA9AD'), h('span', { class: 'kropak-label' }, 'Nawala')),
-        h('span', { class: 'cord cord-l', 'aria-hidden': 'true' }),
-        h('span', { class: 'cord cord-r', 'aria-hidden': 'true' }),
-        h('div', { class: 'leaves' }, leaves.map((l) => l.el)),
-        h('figcaption', {}, 'Ditulis langsung di perangkatmu oleh inti Rust yang sama dengan Tulis.'),
+        { class: 'count' },
+        h('p', { class: 'count-label' }, 'Sisa waktu sampai tenggat papan nama beraksara Bali'),
+        countdown,
+        h('p', { class: 'count-note' }, 'Gubernur Bali memberi waktu sampai April 2027; dihitung sampai akhir April, WITA.'),
       ),
     ),
+    h(
+      'figure',
+      { class: 'units' },
+      h('div', { class: 'unit-grid', role: 'img', 'aria-label': '14 dari 20 papan nama sekolah salah tulis' }, signs),
+      h('ul', { class: 'fig-legend' }, h('li', {}, h('span', { class: 'unit-key is-wrong' }), '14 salah tulis'), h('li', {}, h('span', { class: 'unit-key' }), '6 benar')),
+      h('figcaption', {}, h('span', { class: 'fig-no' }, 'Gambar 1'), 'Dari 20 papan nama sekolah di Tabanan yang dikaji, 14 salah tulis aksara Bali. Papan di Malioboro, Tugu, dan stasiun Yogyakarta pun masih melanggar kaidah. Sumber: kajian Undiksha dan UNS, tertera di laporan.'),
+    ),
+  );
+
+  // ---------- Features: Kamera band with callouts, then Tulis and Periksa ----------
+  const callout = (c: (typeof CALLOUTS)[number]) =>
+    h('li', { class: `callout callout-${c.side}`, style: `--at:${c.at}%` }, h('strong', {}, c.title), h('span', {}, c.body));
+  const kamera = h(
+    'section',
+    { class: 'kam band', 'aria-labelledby': 'kamera-judul' },
     h(
       'div',
       { class: 'wrap' },
       h(
-        'aside',
-        { class: 'abstract', 'aria-labelledby': 'abstrak-judul' },
-        h('h2', { id: 'abstrak-judul' }, 'Abstrak'),
-        h(
-          'p',
-          {},
-          'Kami menulis ',
-          h('strong', {}, `${TOTAL.entries} entri uji`),
-          ' dengan tangan, terpisah dari set emas, mencakup kata umum, nama tempat, nama orang, kata serapan, angka, dan kalimat. Dengan opsi bawaan, mesin cocok persis pada ',
-          h('strong', {}, percent(TOTAL.after)),
-          ` entri (Jawa ${percent(ACCURACY[0]!.after)}, Sunda ${percent(ACCURACY[1]!.after)}, Bali ${percent(ACCURACY[2]!.after)}). Yang lebih penting, hasil salah yang ditandai pasti turun dari `,
-          h('strong', {}, `${TOTAL.wrongSureBefore} ke ${TOTAL.wrongSureAfter}`),
-          ', karena bunyi e yang tidak bisa ditentukan dari ejaan kini ditandai, bukan ditebak. Satu nama papan selesai dalam sekitar ',
-          h('strong', {}, '4 µs'),
-          ' di laptop.',
-        ),
-        h('p', { class: 'abstract-keys' }, h('span', {}, 'Kata kunci'), 'transliterasi berbasis aturan, aksara Jawa, aksara Sunda, aksara Bali, pepet dan taling, kecocokan persis'),
+        'header',
+        { class: 'kam-head' },
+        h('h2', { id: 'kamera-judul' }, 'Arahkan ponsel ke papan, aksaranya menempel di atasnya.'),
+        h('a', { class: 'btn btn-sun btn-lg', href: '#kamera' }, icon(Camera, 18), 'Buka Kamera'),
+      ),
+      h(
+        'figure',
+        { class: 'kam-figure' },
+        h('ul', { class: 'callouts callouts-l' }, CALLOUTS.filter((c) => c.side === 'l').map(callout)),
+        h('img', { class: 'kam-phone', src: './landing/mobile-kamera.webp', alt: 'Layar Kamera di ponsel: papan Toko Roti Sari dengan aksara Jawa menempel di atas dua baris tulisannya.', width: 420, height: 909, loading: 'lazy', decoding: 'async' }),
+        h('ul', { class: 'callouts callouts-r' }, CALLOUTS.filter((c) => c.side === 'r').map(callout)),
+        h('figcaption', {}, h('span', { class: 'fig-no' }, 'Gambar 2'), 'Kamera di ponsel memotret papan Toko Roti Sari. Papannya digambar sendiri; nama usahanya karangan.'),
       ),
     ),
   );
 
-  // ---------- Features ----------
-  const features = h(
+  const desk = h(
     'section',
-    { class: 'l-section wrap', 'aria-labelledby': 'fitur-judul' },
-    h('header', { class: 'l-head' }, h('h2', { id: 'fitur-judul' }, 'Yang bisa kamu lakukan'), h('p', {}, 'Tiga alat di atas satu mesin aksara. Kamera untuk di lapangan, Tulis dan Periksa untuk di meja.')),
-    ...FEATURES.map((f, i) =>
+    { class: 'l-section wrap desk', 'aria-labelledby': 'meja-judul' },
+    h('header', { class: 'l-head' }, h('h2', { id: 'meja-judul' }, 'Di meja: tulis, lalu periksa'), h('p', {}, 'Untuk penyuluh, guru, dan percetakan yang menyiapkan banyak papan. Keduanya memakai inti yang sama dengan Kamera.')),
+    h(
+      'div',
+      { class: 'desk-grid' },
       h(
-        'article',
-        { class: `feature${i % 2 ? ' feature-flip' : ''}${f.shot.phone ? ' feature-phone' : ''}`, id: `fitur-${f.id}` },
-        h(
-          'div',
-          { class: 'feature-copy' },
-          h('p', { class: 'feature-kicker' }, f.kicker),
-          h('h3', {}, f.title),
-          h('p', {}, f.body),
-          h('ul', { class: 'feature-points' }, f.points.map((p) => h('li', {}, p))),
-          h('a', { class: 'btn', href: f.link.href }, icon(f.link.icon, 17), f.link.label),
-        ),
-        h(
-          'div',
-          { class: `feature-shot${f.shot.phone ? ' is-phone' : ''}` },
-          h('img', { src: f.shot.src, alt: f.shot.alt, loading: 'lazy', decoding: 'async', width: f.shot.phone ? 420 : 1200, height: f.shot.phone ? 909 : 750 }),
-        ),
+        'figure',
+        { class: 'desk-fig' },
+        h('img', { src: './landing/web-tulis.webp', alt: 'Layar Tulis: Warung Sate Pak Slamet ditulis dalam aksara Jawa, satu kata ditandai perlu cek.', width: 1200, height: 750, loading: 'lazy', decoding: 'async' }),
+        h('figcaption', {}, h('span', { class: 'fig-no' }, 'Gambar 3a'), h('strong', {}, 'Tulis.'), ' Ketik nama, aksaranya langsung jadi. Kata yang bunyi e-nya tidak pasti ditandai, dan kamu memilih pepet atau taling.'),
+        h('a', { class: 'btn', href: '#tulis' }, icon(PenLine, 17), 'Buka Tulis'),
+      ),
+      h(
+        'figure',
+        { class: 'desk-fig' },
+        h('img', { src: './landing/web-periksa.webp', alt: 'Layar Periksa: empat temuan pada teks aksara Jawa, satu tersisa setelah perbaikan aman.', width: 1200, height: 750, loading: 'lazy', decoding: 'async' }),
+        h('figcaption', {}, h('span', { class: 'fig-no' }, 'Gambar 3b'), h('strong', {}, 'Periksa.'), ' Tempel teks aksara dari papan lama. Setiap kesalahan urutan disorot dengan kode, alasan, dan perbaikan yang tidak mengubah bacaan.'),
+        h('a', { class: 'btn', href: '#periksa' }, icon(SpellCheck, 17), 'Buka Periksa'),
       ),
     ),
   );
@@ -211,7 +139,15 @@ export function berandaView(): { el: HTMLElement; enter: () => void } {
         'header',
         { class: 'l-head' },
         h('h2', { id: 'bukti-judul' }, 'Bagaimana kami tahu hasilnya benar'),
-        h('p', {}, `Angka di halaman ini diukur pada ${MEASURED_ON} dan bisa diulang dengan satu perintah. Set uji, aturan, dan alat ukurnya terbuka di repo.`),
+        h(
+          'p',
+          {},
+          `Pada ${TOTAL.entries} entri uji yang ditulis tangan, mesin cocok persis pada `,
+          h('strong', {}, percent(TOTAL.after)),
+          ` entri (Jawa ${percent(ACCURACY[0]!.after)}, Sunda ${percent(ACCURACY[1]!.after)}, Bali ${percent(ACCURACY[2]!.after)}), dan hasil salah yang ditandai pasti turun dari `,
+          h('strong', {}, `${TOTAL.wrongSureBefore} ke ${TOTAL.wrongSureAfter}`),
+          `. Diukur ${MEASURED_ON}; set uji, aturan, dan alat ukurnya terbuka dan bisa diulang dengan satu perintah.`,
+        ),
       ),
       h(
         'div',
@@ -235,14 +171,14 @@ export function berandaView(): { el: HTMLElement; enter: () => void } {
         h(
           'figure',
           { class: 'sheet sheet-wide' },
-          h('figcaption', {}, h('span', { class: 'fig-no' }, 'Gambar 1'), 'Ketepatan cocok persis per aksara, pada tiga tahap mesin'),
+          h('figcaption', {}, h('span', { class: 'fig-no' }, 'Gambar 4'), 'Ketepatan cocok persis per aksara, pada tiga tahap mesin'),
           accuracyFigure(),
           h('p', { class: 'fig-note' }, 'Sumbu dimulai di 60% agar beda antartahap terbaca. Perbaikan aturan saja menambah sekitar tiga poin; leksikon e menambah sebelas sampai tiga belas poin lagi.'),
         ),
         h(
           'figure',
           { class: 'sheet' },
-          h('figcaption', {}, h('span', { class: 'fig-no' }, 'Gambar 2'), 'Hasil salah yang ditandai pasti'),
+          h('figcaption', {}, h('span', { class: 'fig-no' }, 'Gambar 5'), 'Hasil salah yang ditandai pasti'),
           wrongSureFigure(),
           h('p', { class: 'fig-note' }, 'Sunda turun paling jauh, dari 50 ke 2, setelah e polos Sunda ikut ditandai perlu cek kecuali katanya ada di leksikon.'),
         ),
@@ -341,7 +277,7 @@ export function berandaView(): { el: HTMLElement; enter: () => void } {
     ),
   );
 
-  const el = h('div', { class: 'view landing', id: 'view-beranda' }, hero, features, proof, how);
+  const el = h('div', { class: 'view landing', id: 'view-beranda' }, spec.el, problem, kamera, desk, proof, how);
 
   async function runPipeline(): Promise<void> {
     await engineReady();
@@ -361,7 +297,7 @@ export function berandaView(): { el: HTMLElement; enter: () => void } {
     enter() {
       if (started) return;
       started = true;
-      void runDemo();
+      spec.start();
       void runPipeline().catch(() => undefined);
     },
   };

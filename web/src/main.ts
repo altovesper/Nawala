@@ -9,6 +9,7 @@ import '@fontsource/noto-sans-sundanese/sundanese-400.css';
 import '@fontsource/noto-sans-balinese/balinese-400.css';
 import './styles.css';
 import './report.css';
+import './specimen.css';
 
 import { BookMarked, BookOpen, Camera, PenLine, ScrollText, SpellCheck, WifiOff, type IconNode } from 'lucide';
 import { engineReady } from './engine';
