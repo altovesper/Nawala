@@ -73,6 +73,7 @@ export function panduanView(): { el: HTMLElement } {
         section(
           'cara-kerja',
           h('p', {}, 'Inti Nawala ditulis dalam Rust dan dikompilasi ke WebAssembly. Inti yang sama dipakai CLI. Aturan setiap aksara disimpan sebagai data (berkas TOML) yang bisa ditinjau ahli bahasa tanpa membaca kode.'),
+          h('p', {}, 'Cara kami mengukur ketepatannya, termasuk set uji, hasil per kategori, dan galat yang tersisa, ditulis di ', h('a', { href: '#riset' }, 'laporan penelitian'), '.'),
           h(
             'pre',
             { class: 'flow' },
