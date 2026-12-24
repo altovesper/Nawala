@@ -1312,9 +1312,18 @@
     font-size: 14px;
   }
 
+  /* Wide number tables scroll inside their own figure, never the page. */
   .sample,
-  .bench {
+  .bench,
+  .ptable-fig {
+    max-width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ptable-fig > figcaption {
+    position: sticky;
+    left: 0;
   }
 
   .paper-toc ol {
