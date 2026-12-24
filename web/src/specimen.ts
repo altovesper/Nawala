@@ -64,6 +64,7 @@ export function specimen(): { el: HTMLElement; start: () => void } {
   const aksaraText = document.createTextNode('\u00a0');
   const aksaraRow = h('div', { class: 'spec-aksara' }, aksaraText);
   const highlight = h('div', { class: 'spec-highlight', 'aria-hidden': 'true' });
+  const ghost = h('div', { class: 'spec-ghost', 'aria-hidden': 'true' });
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'spec-links');
   svg.setAttribute('aria-hidden', 'true');
@@ -117,6 +118,17 @@ export function specimen(): { el: HTMLElement; start: () => void } {
     ),
   );
 
+  el.prepend(ghost);
+  // The ghost leans a little against the pointer, so the sheet reads as
+  // sitting above it.
+  if (!REDUCED)
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = el.getBoundingClientRect();
+      ghost.style.setProperty('--px', `${((e.clientX - r.left) / r.width - 0.5) * -36}px`);
+      ghost.style.setProperty('--py', `${((e.clientY - r.top) / r.height - 0.5) * -20}px`);
+    });
+
   function setScript(s: ScriptInfo): void {
     script = s;
     tabs.forEach((t, i) => t.setAttribute('aria-checked', String(SCRIPTS[i]!.id === s.id)));
@@ -147,6 +159,9 @@ export function specimen(): { el: HTMLElement; start: () => void } {
     aksaraRow.lang = script.lang;
     aksaraRow.style.fontFamily = script.font;
     aksaraText.textContent = r.text || '\u00a0';
+    ghost.textContent = r.text;
+    ghost.lang = script.lang;
+    ghost.style.fontFamily = script.font;
     latinRow.replaceChildren();
     segs = [];
     let cursor = 0;
