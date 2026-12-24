@@ -68,7 +68,7 @@ Arahkan ponsel ke papan Latin. Nawala membaca hurufnya dengan Tesseract di Web W
     <td width="50%"><img src="docs/showcase/web-tulis.png" alt="Tulis aksara Jawa" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Beranda: tawaran, fitur, dan demo tiga aksara</sub></td>
+    <td align="center"><sub>Beranda: nama yang sama ditulis di tiga daun lontar oleh mesin di browser</sub></td>
     <td align="center"><sub>Tulis: suku kata tersambung, satu kata masih perlu cek</sub></td>
   </tr>
   <tr>
@@ -78,6 +78,14 @@ Arahkan ponsel ke papan Latin. Nawala membaca hurufnya dengan Tesseract di Web W
   <tr>
     <td align="center"><sub>Periksa: empat temuan, tiga diperbaiki otomatis</sub></td>
     <td align="center"><sub>Aksara Bali dengan pedoman papan nama Bali</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/showcase/web-bukti.png" alt="Cara kami mengukur di beranda" /></td>
+    <td width="50%"><img src="docs/showcase/web-riset-hasil.png" alt="Laporan penelitian" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Beranda: metode, ketepatan per tahap, galat yang ditandai pasti, per kategori</sub></td>
+    <td align="center"><sub>Laporan penelitian lengkap: metode, data, hasil, galat, kinerja, batasan, pustaka</sub></td>
   </tr>
 </table>
 

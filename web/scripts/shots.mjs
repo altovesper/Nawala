@@ -145,6 +145,28 @@ await page.goto(`${base}#panduan`);
 await settle();
 await shot('web-panduan.png');
 
+// Landing and the research report.
+await page.goto(`${base}#`);
+await page.waitForFunction(() => document.querySelector('#view-beranda .leaf-state')?.textContent !== '');
+await page.waitForFunction(() => document.querySelector('#view-beranda .pipe-value.is-aksara') !== null);
+// Let the leaves finish dropping onto their cords.
+await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === 'finished' || a.effect?.getTiming().iterations === Infinity));
+await settle();
+await shot('web-beranda.png');
+await page.evaluate(() => document.querySelector('#bukti .report-figs')?.scrollIntoView({ block: 'start' }));
+await page.evaluate(() => window.scrollBy(0, -40));
+await settle();
+await shot('web-bukti.png');
+await page.evaluate(() => document.getElementById('cara')?.scrollIntoView({ block: 'start' }));
+await settle();
+await shot('web-cara.png');
+await page.goto(`${base}#riset`);
+await settle();
+await shot('web-riset.png');
+await page.evaluate(() => document.getElementById('riset-hasil')?.scrollIntoView({ block: 'start' }));
+await settle();
+await shot('web-riset-hasil.png');
+
 const photo = await testPhoto();
 await page.goto(`${base}#kamera`);
 await page.setInputFiles('#kamera-foto', { name: 'papan.png', mimeType: 'image/png', buffer: photo });
@@ -197,6 +219,13 @@ p.on('pageerror', (e) => log.push(`phone pageerror: ${e.message}`));
 p.on('console', (m) => {
   if (m.type() === 'error' || m.type() === 'warning') log.push(`phone ${m.type()}: ${m.text()}`);
 });
+await p.goto(`${base}#`);
+await p.waitForFunction(() => document.querySelector('#view-beranda .leaf-state')?.textContent !== '');
+await p.evaluate(() => document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 900))));
+await p.screenshot({ path: path.join(out, 'mobile-beranda.png') });
+await p.goto(`${base}#riset`);
+await p.evaluate(() => document.fonts.ready);
+await p.screenshot({ path: path.join(out, 'mobile-riset.png') });
 await p.goto(`${base}#tulis`);
 await p.waitForSelector('.lontar .seg');
 await p.evaluate(() => document.fonts.ready);
