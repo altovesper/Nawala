@@ -13,6 +13,7 @@ import './specimen.css';
 
 import { BookMarked, BookOpen, Camera, PenLine, ScrollText, SpellCheck, WifiOff, type IconNode } from 'lucide';
 import { engineReady } from './engine';
+import { booted, turning } from './loader';
 import { h, icon } from './dom';
 import { backdrop } from './backdrop';
 import { refreshScripts, setAvailable } from './scripts';
@@ -165,20 +166,25 @@ function route(): void {
   // In-page anchors keep their page open: the guide, the report, the landing.
   for (const [prefix, owner] of [['panduan-', 'panduan'], ['riset-', 'riset']] as const) {
     if (raw.startsWith(prefix)) {
-      if (current !== owner) show(owner);
-      document.getElementById(raw)?.scrollIntoView();
+      if (current !== owner) show(owner, raw);
+      else document.getElementById(raw)?.scrollIntoView();
       return;
     }
   }
   if (raw === 'bukti' || raw === 'cara') {
-    if (current !== 'beranda') show('beranda');
-    document.getElementById(raw)?.scrollIntoView();
+    if (current !== 'beranda') show('beranda', raw);
+    else document.getElementById(raw)?.scrollIntoView();
     return;
   }
   show((ROUTES.find((r) => r.id === raw)?.id ?? 'beranda') as Route);
 }
 
-function show(next: Route): void {
+function show(next: Route, anchor?: string): void {
+  if (current !== null && current !== next) turning(() => swapTo(next, anchor));
+  else swapTo(next, anchor);
+}
+
+function swapTo(next: Route, anchor?: string): void {
   if (current === 'kamera' && next !== 'kamera') kamera.leave();
   current = next;
   shell.classList.toggle('is-landing', next === 'beranda');
@@ -191,10 +197,12 @@ function show(next: Route): void {
   if (next === 'beranda') beranda.enter();
   if (next === 'kamera') kamera.enter();
   window.scrollTo(0, 0);
+  if (anchor) document.getElementById(anchor)?.scrollIntoView();
 }
 
 window.addEventListener('hashchange', route);
 route();
+booted();
 
 // "/" focuses the input of the current view.
 document.addEventListener('keydown', (e) => {
