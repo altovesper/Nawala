@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="pl-on">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -27,6 +27,19 @@
     <link rel="manifest" href="./manifest.webmanifest" />
   </head>
   <body>
+    <div class="pl" id="pl" role="status" aria-live="polite">
+      <svg width="208" height="76" viewBox="0 0 208 76" aria-hidden="true" focusable="false">
+        <path d="M14 22 Q14 14 24 13 L184 13 Q194 14 194 22 L194 54 Q194 62 184 63 L24 63 Q14 62 14 54Z" fill="#f2e5c4"/>
+        <path d="M14 22 Q14 14 24 13 L184 13 Q194 14 194 22" fill="none" stroke="#e0cfab" stroke-width="2"/>
+        <circle cx="30" cy="38" r="3.2" fill="#163a5b"/><circle cx="178" cy="38" r="3.2" fill="#163a5b"/>
+        <path d="M2 38 H27 M181 38 H206" stroke="#7b4a26" stroke-width="1.6"/>
+        <svg x="44" y="23" width="120" height="25" viewBox="40 -600 3100 640">
+          <defs><clipPath id="pl-pen"><rect class="pl-pen" x="40" y="-640" width="3100" height="720"/></clipPath></defs>
+          <path clip-path="url(#pl-pen)" fill="#231e19" d="M222 0Q155 -8 116.5 -44.0Q78 -80 78 -150V-388Q78 -546 238 -546Q396 -546 396 -393V-257H495V-321Q495 -431 551.0 -488.5Q607 -546 718 -546Q940 -546 940 -330V0H854V-331Q854 -470 718 -470Q582 -470 582 -328V-257Q650 -256 691.5 -218.0Q733 -180 733 -118Q733 -79 718.5 -52.5Q704 -26 678.0 -13.0Q652 0 616 0Q558 0 526.5 -28.5Q495 -57 495 -115V-182H396V0H310V-394Q310 -470 238 -470Q165 -470 165 -391V-154Q165 -80 240 -68ZM620 -71Q642 -71 649.5 -83.5Q657 -96 657 -117Q657 -149 636.5 -165.5Q616 -182 582 -182V-116Q582 -71 620 -71Z M1211 0Q1144 -8 1105.5 -44.0Q1067 -80 1067 -150V-388Q1067 -546 1227 -546Q1385 -546 1385 -393V-131Q1385 -68 1444 -68H1575Q1634 -68 1634 -131V-305Q1634 -470 1492 -479V-546H1747Q1907 -546 1907 -388V0H1820V-391Q1820 -470 1747 -470H1638Q1720 -446 1720 -321V-133Q1720 0 1580 0H1439Q1299 0 1299 -133V-394Q1299 -470 1227 -470Q1154 -470 1154 -391V-154Q1154 -80 1229 -68Z M2178 0Q2111 -8 2072.5 -44.0Q2034 -80 2034 -150V-388Q2034 -546 2194 -546Q2232 -546 2263.0 -529.0Q2294 -512 2312 -483Q2351 -546 2425 -546Q2584 -546 2584 -393V-131Q2584 -68 2643 -68H2725Q2783 -68 2783 -131V-388Q2783 -546 2943 -546Q3102 -546 3102 -393V0H3015V-394Q3015 -470 2943 -470Q2870 -470 2870 -391V-133Q2870 0 2729 0H2638Q2497 0 2497 -133V-394Q2497 -470 2425 -470Q2352 -470 2352 -391V0H2266V-395Q2266 -430 2245.0 -450.0Q2224 -470 2194 -470Q2121 -470 2121 -391V-154Q2121 -80 2196 -68Z"/>
+        </svg>
+      </svg>
+      <span>Menulis aksara</span>
+    </div>
     <div id="app"></div>
     <noscript>Nawala butuh JavaScript dan WebAssembly. Nyalakan JavaScript lalu muat ulang halaman.</noscript>
     <script type="module" src="./src/main.ts"></script>

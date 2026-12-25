@@ -1555,3 +1555,14 @@ kbd {
   }
 }
 
+
+/* Page loader: a lontar leaf on which "ꦤꦮꦭ" is written from left to right,
+   shown while the engine boots and for a moment between pages. */
+.pl { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--pl-bg); color: var(--pl-ink); font-size: 0.9375rem; line-height: 1.4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s ease, visibility 0s linear .22s; }
+.pl.is-on, .pl-on .pl { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .18s ease; }
+.pl.is-on { transition-delay: .08s; }
+.pl svg { display: block; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .pl, .pl * { animation: none !important; transition: none !important; } }
+.pl { --pl-bg: var(--wedel-deep); --pl-ink: var(--leaf); font-family: var(--sans); }
+.pl-pen { transform-box: fill-box; transform-origin: left center; animation: pl-write 1.7s cubic-bezier(.5, 0, .3, 1) infinite; }
+@keyframes pl-write { 0% { transform: scaleX(0); } 70%, 88% { transform: scaleX(1); } 100% { transform: scaleX(1); } }
